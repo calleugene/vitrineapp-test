@@ -39,13 +39,13 @@ import { LeadForm } from '@/components/LeadForm';
 
 const nav = [
   ['О продукте', 'product'],
-  ['Возможности', 'features'],
+  ['Редактор', 'features'],
   ['Как это работает', 'how-it-works'],
   ['С чего начать', 'start'],
-  ['FAQ', 'faq'],
+  ['Вопросы', 'faq'],
 ];
 type ModalKind = 'demo' | 'story';
-type OpenModal = (kind: ModalKind, title?: string) => void;
+type OpenModal = (kind: ModalKind, exhibitId?: string) => void;
 type Waitlist = (source: string) => void;
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
@@ -144,49 +144,44 @@ function Hero({ onWaitlist }: { onWaitlist: Waitlist }) {
       <div className="hero-copy">
         <SectionLabel>МУЗЕЙ БЛИЖЕ, ЧЕМ КАЖЕТСЯ</SectionLabel>
         <h1 id="hero-heading">
-          Музейные истории<br />
-          <em>в телефоне посетителя</em>
+          Цифровые маршруты<br />
+          <em>для музеев</em>
         </h1>
         <p className="hero-description">
-          Соберите тексты, фотографии, аудио и видео в маршрут по экспозиции.
-          Методист работает в редакторе без программирования, а посетитель
-          открывает историю по QR-коду в браузере.
+          Соберите маршрут по выставке в визуальном редакторе. Добавьте к экспонатам
+          тексты, фотографии, аудио и видео. Посетители откроют маршрут по QR-коду
+          в браузере телефона.
         </p>
         <div className="hero-actions">
-          <Button onClick={() => onWaitlist('hero')}>Обсудить запуск</Button>
+          <Button onClick={() => onWaitlist('hero')}>Запросить демонстрацию</Button>
           <a className="video-button" href="#stories">
-            Посмотреть пример истории
+            Посмотреть примеры
           </a>
         </div>
-        <p className="hero-note">Для методистов, кураторов и руководителей музеев</p>
       </div>
       <div className="hero-visual">
         <img
           className="hero-photo"
           src={photo('hero-museum')}
-          alt="Античная статуя в светлом музейном зале и смартфон в руке посетителя"
+          alt="Смартфон в руке посетителя рядом со статуей в музейном зале"
           width={1536}
           height={1024}
           fetchPriority="high"
         />
-        <div className="photo-index">
-          <span>КУЛЬТУРА. В НОВОМ ФОРМАТЕ.</span>
-          <span>ВИТРИНА</span>
-        </div>
         <div className="floating-card">
           <span className="round-icon">
             <QrCode aria-hidden="true" size={20} />
           </span>
           <div>
-            <small>Один QR-код</small>
-            <strong>Целая история</strong>
+            <small>QR-код у экспоната</small>
+            <strong>Открывает историю</strong>
           </div>
           <ArrowUpRight aria-hidden="true" size={18} />
         </div>
         <div className="route-card">
           <MapPin aria-hidden="true" size={18} />
           <span>
-            Схема маршрута<strong>Экспонат → история → следующая точка</strong>
+            Маршрут по залу<strong>От одного экспоната к следующему</strong>
             <small>
               В браузере <ArrowRight aria-hidden="true" size={12} />
             </small>
@@ -195,7 +190,7 @@ function Hero({ onWaitlist }: { onWaitlist: Waitlist }) {
       </div>
       <div className="hero-features">
         {[
-          { icon: Box, label: 'Без разработки' },
+          { icon: Box, label: 'Редактор без кода' },
           { icon: Layers3, label: 'Кабинет методиста' },
           { icon: QrCode, label: 'Ссылка или QR-код' },
           { icon: Route, label: 'Без установки приложения' },
@@ -207,11 +202,9 @@ function Hero({ onWaitlist }: { onWaitlist: Waitlist }) {
         ))}
       </div>
       <div className="hero-bottom">
-        <span>Больше смысла. Ближе к посетителю.</span>
         <a href="#product" aria-label="Узнать о продукте">
           <ChevronDown size={18} />
         </a>
-        <span>Музейный опыт начинается здесь</span>
       </div>
     </section>
   );
@@ -238,27 +231,26 @@ function ProductValue() {
     <section id="product" className="section product-value">
       <div className="container value-layout reveal">
         <div className="section-copy">
-          <SectionLabel>ОДИН ИНСТРУМЕНТ ДЛЯ МУЗЕЯ</SectionLabel>
           <h2>
-            Музей создаёт маршрут.<br />
-            Посетитель открывает <em>историю.</em>
+            Что можно сделать<br />
+            <em>в «Витрине»</em>
           </h2>
         </div>
         <div className="value-grid">
-          <FeatureCard icon={FileText} title="Подготовьте содержание">
-            Соберите материалы и последовательность точек маршрута.
+          <FeatureCard icon={FileText} title="Собрать маршрут">
+            Выберите экспонаты и задайте порядок, в котором их увидит посетитель.
           </FeatureCard>
-          <FeatureCard icon={QrCode} title="Опубликуйте маршрут">
-            Поделитесь готовой историей по ссылке или QR-коду.
+          <FeatureCard icon={QrCode} title="Разместить QR-код в зале">
+            Распечатайте QR-код и разместите его рядом с экспонатом или у входа.
           </FeatureCard>
           <FeatureCard
             icon={Route}
-            title="Откройте на телефоне"
+            title="Поделиться ссылкой"
           >
-            Посетитель проходит маршрут в мобильном браузере.
+            Добавьте ссылку на маршрут на сайт музея или в анонс выставки.
           </FeatureCard>
-          <FeatureCard icon={UsersRound} title="Сохраните свой голос">
-            Содержание и авторский замысел остаются за командой музея.
+          <FeatureCard icon={UsersRound} title="Подготовить авторский рассказ">
+            Методист или куратор сам выбирает, о чём рассказать и какие материалы показать.
           </FeatureCard>
         </div>
       </div>
@@ -269,17 +261,17 @@ const scenarios = [
   {
     icon: Box,
     title: 'Постоянная экспозиция',
-    text: 'Объедините знакомые экспонаты в историю и предложите посетителю рассмотреть детали.',
+    text: 'Помогите посетителям рассмотреть детали, которые легко пропустить при обходе залов.',
   },
   {
     icon: Pencil,
     title: 'Временная выставка',
-    text: 'Подготовьте маршрут к новой выставке и дополните встречу с экспозицией авторским рассказом.',
+    text: 'Добавьте к выставке комментарии куратора о выборе работ и замысле экспозиции.',
   },
   {
     icon: Link2,
     title: 'Тематический маршрут',
-    text: 'Свяжите объекты одной эпохой, человеком или идеей и откройте новый взгляд на коллекцию.',
+    text: 'Соберите экспонаты из разных залов по одной теме, эпохе или биографии.',
   },
 ];
 function Scenarios() {
@@ -287,14 +279,7 @@ function Scenarios() {
     <section className="section problems">
       <div className="container problem-layout reveal">
         <div className="section-copy">
-          <SectionLabel>ДЛЯ ВАШИХ ИСТОРИЙ</SectionLabel>
-          <h2>
-            Один музей.<br />Разные поводы <em>вернуться.</em>
-          </h2>
-          <p>
-            Выберите тему, которая важна вашему музею. Цифровой маршрут
-            помогает выстроить последовательное знакомство с ней.
-          </p>
+          <h2>Для каких экспозиций <em>подойдёт маршрут</em></h2>
         </div>
         <div className="problem-grid">
           {scenarios.map(({ icon: Icon, title, text }) => (
@@ -319,29 +304,26 @@ function EditorDemo({ open }: { open: OpenModal }) {
       <div className="container reveal">
         <div className="section-top">
           <div>
-            <SectionLabel>ОТ ЗАМЫСЛА К ИСТОРИИ</SectionLabel>
-            <h2>Создавайте цифровые истории</h2>
+            <h2>Редактор маршрутов</h2>
             <p>
-              Методист или куратор собирает сценарий
-              <br className="desktop-break" /> из готовых блоков в визуальном
-              редакторе.
+              Добавляйте текст, фото, аудио и видео в готовые блоки.
             </p>
           </div>
           <Button variant="outline-button" onClick={() => open('demo')}>
-            Обсудить запуск
+            Запросить демонстрацию
           </Button>
         </div>
         <div className="experience-panels">
           <article>
             <span className="experience-label">ДЛЯ КОМАНДЫ МУЗЕЯ</span>
             <h3>Кабинет методиста</h3>
-            <p>Подготовьте точки маршрута, проверьте содержание и опубликуйте готовую версию.</p>
+            <p>Добавьте экспонаты, проверьте, как маршрут выглядит на телефоне, и опубликуйте его.</p>
             <a className="text-link" href="/methodist/">Открыть кабинет <ArrowUpRight size={18} aria-hidden="true" /></a>
           </article>
           <article>
             <span className="experience-label">ДЛЯ ПОСЕТИТЕЛЯ</span>
             <h3>Каталог музеев</h3>
-            <p>Выберите музей и познакомьтесь с опубликованными материалами. В зале посетитель может открыть историю сразу по QR-коду.</p>
+            <p>Выберите музей и откройте опубликованные маршруты и истории экспонатов.</p>
             <a className="text-link" href="/museums">Открыть каталог <ArrowUpRight size={18} aria-hidden="true" /></a>
           </article>
         </div>
@@ -349,7 +331,7 @@ function EditorDemo({ open }: { open: OpenModal }) {
           <img
             className="service-photo"
             src={photo('service-in-museum')}
-            alt="Посетитель музея открывает цифровую историю экспоната на смартфоне рядом с картиной и QR-кодом"
+            alt="Посетитель держит смартфон рядом с картиной и QR-кодом"
             width={1536}
             height={1024}
             loading="lazy"
@@ -357,27 +339,22 @@ function EditorDemo({ open }: { open: OpenModal }) {
           <figcaption className="service-photo-caption">
             <span>
               <QrCode size={16} aria-hidden="true" />
-              Один QR-код открывает историю экспоната
+              Так посетитель открывает историю у экспоната
             </span>
-            <span>Иллюстрация сценария использования</span>
           </figcaption>
         </figure>
-        <div className="editor-caption service-caption">
-          <span>Цифровая история появляется там, где посетитель встречает экспонат.</span>
-          <span>Без отдельного приложения</span>
-        </div>
       </div>
     </section>
   );
 }
 const steps = [
-  { icon: FileText, title: 'Подготовьте', text: 'материалы и точки маршрута' },
-  { icon: Route, title: 'Проверьте', text: 'как маршрут увидит посетитель' },
-  { icon: QrCode, title: 'Опубликуйте', text: 'готовую версию маршрута' },
+  { icon: FileText, title: 'Выберите экспонаты', text: 'Определите порядок и соберите материалы для каждой остановки.' },
+  { icon: Route, title: 'Проверьте маршрут', text: 'Посмотрите на телефоне, как открываются тексты, фото и записи.' },
+  { icon: QrCode, title: 'Опубликуйте маршрут', text: 'После проверки откройте доступ посетителям.' },
   {
     icon: UsersRound,
-    title: 'Пригласите',
-    text: 'посетителя по ссылке или QR-коду',
+    title: 'Поделитесь маршрутом',
+    text: 'Разместите QR-код в зале или отправьте ссылку.',
   },
 ];
 function HowItWorks() {
@@ -385,9 +362,7 @@ function HowItWorks() {
     <section id="how-it-works" className="section how-section">
       <div className="container reveal">
         <div className="center-heading">
-          <SectionLabel>ПРОСТОЙ ПУТЬ К НОВОМУ ОПЫТУ</SectionLabel>
-          <h2>Как это работает?</h2>
-          <p>От идеи до работающего маршрута — в одном понятном процессе.</p>
+          <h2>Как опубликовать маршрут</h2>
         </div>
         <div className="steps">
           {steps.map(({ icon: Icon, title, text }, i) => (
@@ -414,36 +389,34 @@ function GettingStarted({ onWaitlist }: { onWaitlist: Waitlist }) {
       <div className="container reveal">
         <div className="section-top">
           <div>
-            <SectionLabel>ПЕРВЫЙ МАРШРУТ</SectionLabel>
-            <h2 id="start-heading">Начните с одной истории</h2>
-            <p>Выберите небольшой фрагмент экспозиции, чтобы проверить формат на своих материалах и телефоне.</p>
+            <h2 id="start-heading">Подготовьте первый маршрут</h2>
+            <p>Возьмите несколько экспонатов из одного зала и проверьте маршрут на своём телефоне.</p>
           </div>
-          <Button onClick={() => onWaitlist('getting-started')}>Обсудить первый маршрут</Button>
+          <Button onClick={() => onWaitlist('getting-started')}>Запросить демонстрацию</Button>
         </div>
         <div className="start-grid">
           <article>
             <FileText size={26} aria-hidden="true" />
             <h3>Что подготовить</h3>
             <ul>
-              <li>Тему и несколько экспонатов, связанных одной историей.</li>
-              <li>Тексты и фотографии, на публикацию которых у музея есть права.</li>
-              <li>Аудио или видео, если они уже есть. Специально снимать их для знакомства с платформой не нужно.</li>
+              <li>Тему и список экспонатов, которые её раскрывают.</li>
+              <li>Тексты и фотографии, которые музей вправе опубликовать.</li>
+              <li>Готовые аудиозаписи и видео, если они есть. Для первого маршрута хватит текста и фотографий.</li>
             </ul>
           </article>
           <article>
             <UsersRound size={26} aria-hidden="true" />
-            <h3>Кто участвует</h3>
+            <h3>Кто готовит маршрут</h3>
             <ul>
-              <li>Методист или куратор выбирает материалы и собирает историю.</li>
-              <li>Команда музея проверяет содержание перед публикацией.</li>
-              <li>Посетитель сканирует QR-код и открывает историю в браузере. Для загрузки нужен интернет.</li>
+              <li>Методист или куратор собирает маршрут из материалов музея.</li>
+              <li>Коллеги проверяют тексты и порядок показа экспонатов.</li>
             </ul>
           </article>
           <article className="start-next">
             <Mail size={26} aria-hidden="true" />
             <h3>Что будет после заявки</h3>
-            <p>Свяжемся по e-mail и договоримся о демонстрации. Обсудим вашу экспозицию, готовые материалы и задачу первого маршрута.</p>
-            <p>Условия подключения и стоимость обсудим применительно к вашему музею.</p>
+            <p>Напишем на почту и договоримся о демонстрации. Покажем редактор и обсудим идеи для вашего первого маршрута.</p>
+            <p>На встрече расскажем об условиях подключения и стоимости.</p>
             <a href="mailto:hello@vitrineapp.ru">hello@vitrineapp.ru</a>
           </article>
         </div>
@@ -456,21 +429,21 @@ const exhibits = [
     image: 'exhibit-landscape',
     category: 'ЖИВОПИСЬ',
     title: 'Тишина у воды',
-    description: 'Свет, который остается',
+    description: 'Речной пейзаж',
     icon: Headphones,
   },
   {
     image: 'exhibit-sculpture',
     category: 'СКУЛЬПТУРА',
     title: 'Античный портрет',
-    description: 'Диалог через столетия',
+    description: 'Мраморный бюст',
     icon: QrCode,
   },
   {
     image: 'exhibit-vase',
     category: 'ДЕКОРАТИВНОЕ ИСКУССТВО',
-    title: 'Искусство в деталях',
-    description: 'Каждый узор — история',
+    title: 'Узор на вазе',
+    description: 'Повторяющийся орнамент',
     icon: Box,
   },
 ];
@@ -479,13 +452,13 @@ function ImageCard({ index, open }: { index: number; open: OpenModal }) {
   return (
     <button
       className={`image-card image-card-${index}`}
-      onClick={() => open('story')}
-      aria-label={`Смотреть историю: ${title}`}
+      onClick={() => open('story', image)}
+      aria-label={`Открыть пример «${title}»`}
     >
       <div className="image-card-photo">
         <img
           src={photo(image)}
-          alt={title}
+          alt=""
           width={1024}
           height={1536}
           loading="lazy"
@@ -507,23 +480,16 @@ function ExhibitStories({ open }: { open: OpenModal }) {
     <section id="stories" className="section story-section">
       <div className="container stories-layout reveal">
         <div className="section-copy">
-          <SectionLabel>БОЛЬШЕ, ЧЕМ ЭТИКЕТКА</SectionLabel>
-          <h2>
-            Каждый экспонат
-            <br />
-            может иметь
-            <br />
-            <em>собственную историю</em>
-          </h2>
+          <h2>Примеры историй <em>об экспонатах</em></h2>
           <p>
-            Расскажите больше, покажите дополнительные материалы, добавьте
-            интерактивное взаимодействие.
+            Покажите деталь крупным планом, добавьте аудиокомментарий или
+            предложите посетителю найти что-то на картине.
           </p>
           <button className="text-link" onClick={() => open('story')}>
-            Смотреть пример
+            Открыть пример
             <ArrowRight size={18} />
           </button>
-          <p className="example-note">Демонстрационные истории с иллюстрациями. Это примеры содержания, а не кейсы музеев.</p>
+          <p className="example-note">Демонстрационные материалы «Витрины» с иллюстрациями.</p>
         </div>
         <div className="image-stack">
           {exhibits.map((item, i) => (
@@ -537,39 +503,39 @@ function ExhibitStories({ open }: { open: OpenModal }) {
 const faqs = [
   [
     'Сколько стоит подключение?',
-    'Чтобы обсудить стоимость и условия подключения, оставьте заявку или напишите на hello@vitrineapp.ru. Укажите музей и задачу: например, маршрут для постоянной экспозиции или временной выставки.',
+    'Обсудим стоимость на демонстрации. Можно также написать на hello@vitrineapp.ru и рассказать, для какой экспозиции вы готовите маршрут.',
   ],
   [
     'Что подготовить для первого маршрута?',
-    'Выберите тему, составьте список точек и соберите материалы, которые раскрывают историю экспозиции. На встрече обсудим вашу задачу и подходящий первый маршрут.',
+    'Достаточно темы, списка экспонатов, коротких текстов и фотографий. Готовые аудио и видео можно добавить к отдельным экспонатам.',
   ],
   [
-    'Нужно ли приложение или специальное оборудование?',
-    'Достаточно смартфона с современным браузером и доступом в интернет. Маршрут открывается по ссылке или QR-коду. Устанавливать приложение и использовать AR или VR для его прохождения не требуется.',
+    'Что нужно посетителю, чтобы открыть маршрут?',
+    'Достаточно смартфона с браузером и интернетом. Посетитель сканирует QR-код камерой или переходит по ссылке. Установка приложения не требуется.',
   ],
   [
-    'Нужны ли разработчики для работы с платформой?',
-    'Нет. Методист или куратор собирает цифровую историю из готовых блоков в визуальном редакторе. Для публикации истории через QR-код не нужно разрабатывать отдельное приложение.',
+    'Нужен ли разработчик, чтобы собрать маршрут?',
+    'Методист или куратор может самостоятельно собрать и опубликовать маршрут в визуальном редакторе.',
   ],
   [
     'Можно ли использовать свои изображения, аудио и видео?',
     'Да. В истории можно добавлять собственные тексты, изображения, аудио и видео. Используйте материалы, на размещение которых у музея есть права.',
   ],
   [
-    'Как публикуется контент для посетителей?',
-    'Музей публикует историю или маршрут и размещает QR-код рядом с экспонатом. Посетитель сканирует его камерой смартфона и открывает контент в браузере.',
+    'Как поделиться опубликованным маршрутом?',
+    'Разместите QR-код у входа или рядом с экспонатом. Ссылку на маршрут можно добавить на сайт музея или в анонс выставки.',
   ],
   [
-    'Можно ли разместить историю на сайте музея?',
+    'Можно ли встроить историю экспоната на сайт музея?',
     'Да. Для опубликованного экспоната в кабинете доступен пункт «Встроить на сайт». Скопируйте код вставки и передайте сотруднику, который поддерживает сайт музея.',
   ],
   [
     'Кто готовит содержание маршрута?',
-    'Тему, тексты и медиаматериалы готовит команда музея. Витрина помогает собрать их в цифровую историю и опубликовать. На демонстрации можно обсудить, как использовать уже готовые материалы вашей экспозиции.',
+    'Команда музея выбирает тему и готовит материалы. Методист или куратор собирает из них маршрут и публикует его в «Витрине».',
   ],
   [
-    'Можно ли перенести уже существующий контент?',
-    'Существующие тексты и медиаматериалы можно использовать при создании историй. Возможность автоматического переноса зависит от исходного формата — напишите нам, чтобы обсудить ваши материалы.',
+    'Можно ли перенести материалы из действующего аудиогида?',
+    'Готовые тексты, изображения, аудио и видео можно загрузить в редактор. Если нужен автоматический перенос, напишите нам и укажите, в каком формате хранятся материалы.',
   ],
 ];
 function FAQ() {
@@ -579,12 +545,10 @@ function FAQ() {
     <section id="faq" className="section faq-section">
       <div className="container faq-layout reveal">
         <div className="section-copy">
-          <SectionLabel>FAQ</SectionLabel>
           <h2>Частые вопросы</h2>
           <p>
-            Здесь мы собрали ответы на самые популярные вопросы. Если вы не
-            нашли нужную информацию —{' '}
-            <a href="mailto:hello@vitrineapp.ru">напишите нам.</a>
+            Другие вопросы можно отправить на{' '}
+            <a href="mailto:hello@vitrineapp.ru">hello@vitrineapp.ru</a>.
           </p>
           <Button
             variant="outline-button"
@@ -592,7 +556,7 @@ function FAQ() {
               setExpanded(all ? [] : faqs.map((_, i) => String(i)))
             }
           >
-            {all ? 'Свернуть ответы' : 'Все вопросы'}
+            {all ? 'Свернуть ответы' : 'Развернуть все ответы'}
           </Button>
         </div>
         <Accordion
@@ -640,33 +604,23 @@ function FinalCTA({
       <img
         className="cta-photo"
         src={photo('museum-cta')}
-        alt="Большой музейный зал с арками и античной скульптурой в мягком дневном свете"
+        alt="Музейный зал с арками и античными скульптурами"
         width={2172}
         height={724}
         loading="lazy"
       />
       <div className="container cta-inner">
         <div className="cta-copy">
-          <SectionLabel>СДЕЛАЕМ КУЛЬТУРУ ДОСТУПНЕЕ</SectionLabel>
           <h2 id="waitlist-heading">
-            Какую историю<br />расскажет ваш музей?
+            Посмотрите, как устроена<br />«Витрина»
           </h2>
           <p>
-            Расскажите о музее, экспозиции и вашей задаче.
-            Обсудим, с какого маршрута начать.
+            На демонстрации покажем редактор и маршрут на телефоне. Можно обсудить вашу экспозицию и материалы для первого маршрута.
           </p>
-          <Button onClick={() => onWaitlist('final-cta')}>Обсудить запуск</Button>
+          <Button onClick={() => onWaitlist('final-cta')}>Запросить демонстрацию</Button>
           <p className="cta-note">
-            Или напишите нам: <a href="mailto:hello@vitrineapp.ru">hello@vitrineapp.ru</a>
+            Также можно написать на <a href="mailto:hello@vitrineapp.ru">hello@vitrineapp.ru</a>
           </p>
-        </div>
-        <div className="cta-side-note">
-          ИСКУССТВО
-          <br />
-          ОБЪЕДИНЯЕТ
-          <br />
-          ЛЮДЕЙ
-          <span />
         </div>
       </div>
     </section>
@@ -686,14 +640,14 @@ function Footer({
               <img src={`${import.meta.env.BASE_URL}brand-mark.svg`} alt="Витрина" />
             </a>
             <p>
-              Платформа для создания и управления интерактивным опытом музеев.
+              Редактор цифровых маршрутов для музеев и выставок.
             </p>
           </div>
           <div className="footer-column">
             <h3>Продукт</h3>
-            <a href="#features">Возможности</a>
+            <a href="#features">Редактор</a>
             <a href="#stories">Примеры</a>
-            <a href="#faq">FAQ</a>
+            <a href="#faq">Частые вопросы</a>
           </div>
           <div className="footer-column">
             <h3>Начать работу</h3>
@@ -727,7 +681,7 @@ function Footer({
             </a>
           </div>
           <div className="footer-contact">
-            <Button onClick={() => onWaitlist('footer')}>Обсудить запуск</Button>
+            <Button onClick={() => onWaitlist('footer')}>Запросить демонстрацию</Button>
             <a href="mailto:hello@vitrineapp.ru">
               <Mail size={17} aria-hidden="true" />
               hello@vitrineapp.ru
@@ -736,17 +690,14 @@ function Footer({
         </div>
         <div className="footer-bottom">
           <span>© Витрина, 2026</span>
-          <span>
-            С заботой о культуре <span className="small-rule" />
-          </span>
         </div>
       </div>
     </footer>
   );
 }
-function StoryExample() {
+function StoryExample({ exhibitId }: { exhibitId: string }) {
   return (
-    <Tabs defaultValue="exhibit-landscape" className="story-example">
+    <Tabs defaultValue={exhibitId} className="story-example">
       <TabsList className="story-tabs" aria-label="Истории экспонатов">
         {exhibits.map(({ image, category }) => (
           <TabsTrigger value={image} key={image}>
@@ -766,15 +717,14 @@ function StoryExample() {
         >
           <img src={photo(image)} alt={title} width={1024} height={1536} />
           <div>
-            <span className="story-number">ИСТОРИЯ 0{index + 1}</span>
             <h3>{title}</h3>
             <p className="story-subtitle">{description}</p>
             <p>
               {
                 [
-                  'Проследите взглядом за рекой. Ее изгиб ведет в глубину картины, мимо деревьев и светлого берега. В этой тишине художник сохраняет мгновение, которое мы можем прожить заново.',
-                  'Перед нами — мраморный портрет. Свет скользит по поверхности камня и делает строгие черты удивительно живыми. Присмотритесь к тому, как скульптор передает фактуру волос.',
-                  'История вещи складывается из деталей: силуэта, узора, материала. Найдите повторяющийся мотив на поверхности вазы и проследите, как он меняется от основания к горлышку.',
+                  'Начните со светлого берега и проследите за изгибом реки. Он ведёт взгляд мимо деревьев в глубину картины.',
+                  'Присмотритесь к волосам на мраморном бюсте. Сравните глубокие линии между прядями с гладкой поверхностью лица.',
+                  'Найдите повторяющийся мотив на вазе. Проследите, как он меняется от основания к горлышку.',
                 ][index]
               }
             </p>
@@ -783,9 +733,9 @@ function StoryExample() {
               <span>
                 {
                   [
-                    'Найдите на картине самый теплый оттенок. Как он меняет настроение пейзажа?',
-                    'Посмотрите на лицо с разных сторон. Что меняется вместе со светом?',
-                    'Какая деталь первой привлекла ваше внимание?',
+                    'Где на картине самые тёплые оттенки?',
+                    'Какие детали лица подчёркивает свет?',
+                    'Где орнамент плотнее всего?',
                   ][index]
                 }
               </span>
@@ -801,14 +751,16 @@ function StoryExample() {
 }
 export default function App() {
   const [modal, setModal] = useState<ModalKind>('demo');
+  const [exhibitId, setExhibitId] = useState(exhibits[0].image);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [leadContext, setLeadContext] = useState<{
     source: string;
   }>({ source: 'final-cta' });
   const trigger = useRef<HTMLElement | null>(null);
-  const open: OpenModal = (kind) => {
+  const open: OpenModal = (kind, selectedExhibit = exhibits[0].image) => {
     if (!isModalOpen) trigger.current = document.activeElement as HTMLElement;
     if (kind === 'demo') setLeadContext({ source: 'demo-modal' });
+    if (kind === 'story') setExhibitId(selectedExhibit);
     setModal(kind);
     setIsModalOpen(true);
   };
@@ -865,25 +817,18 @@ export default function App() {
           <DialogClose className="dialog-close" aria-label="Закрыть окно">
             <X size={21} />
           </DialogClose>
-          <SectionLabel>
-            {modal === 'demo'
-              ? 'ПОЗНАКОМИМСЯ БЛИЖЕ'
-              : modal === 'story'
-                ? 'ВЗГЛЯД ПОСЕТИТЕЛЯ'
-                : 'ВИТРИНА'}
-          </SectionLabel>
           <DialogTitle className="dialog-heading">
             {modal === 'demo'
-              ? 'Обсудим ваш первый маршрут'
-              : 'У каждого экспоната — история'}
+              ? 'Демонстрация «Витрины»'
+              : 'Примеры историй об экспонатах'}
           </DialogTitle>
           <DialogDescription className="dialog-description">
             {modal === 'demo'
-              ? 'Оставьте e-mail: свяжемся и договоримся о демонстрации. Обсудим материалы, условия подключения и стоимость для вашего музея.'
-              : 'Демонстрационный пример содержания. Так дополнительные материалы помогают посетителю увидеть больше.'}
+              ? 'Укажите почту. Напишем, чтобы договориться о показе редактора и обсудить ваш первый маршрут.'
+              : 'Выберите экспонат и откройте его историю.'}
           </DialogDescription>
           {modal === 'demo' && <LeadForm intent="demo" source={leadContext.source} />}
-          {modal === 'story' && <StoryExample />}
+          {modal === 'story' && <StoryExample key={exhibitId} exhibitId={exhibitId} />}
         </DialogContent>
       </Dialog>
     </>

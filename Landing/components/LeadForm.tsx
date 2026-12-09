@@ -27,7 +27,7 @@ export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
     if (busy.current) return;
     if (!validEmail(email)) {
       setState('error');
-      setError('Укажите корректный e-mail, например name@museum.ru.');
+      setError('Введите адрес почты в формате name@museum.ru.');
       emailRef.current?.focus();
       return;
     }
@@ -68,16 +68,16 @@ export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
       className={`lead-form ${intent === 'demo' ? 'demo-form' : ''}`}
       onSubmit={submit}
       noValidate
-      aria-label={intent === 'waitlist' ? 'Лист ожидания' : 'Заявка на демо'}
+      aria-label={intent === 'waitlist' ? 'Лист ожидания' : 'Заявка на демонстрацию'}
     >
       {state === 'success' ? (
         <output className="success-message">
           <CheckCircle2 size={24} />
           <div>
-            <strong>Спасибо! Заявка отправлена.</strong>
+            <strong>Заявка отправлена</strong>
             <p>
               {intent === 'demo'
-                ? 'Мы свяжемся с вами, чтобы договориться о демонстрации.'
+                ? 'Напишем на указанную почту, чтобы договориться о демонстрации.'
                 : 'Мы напишем, когда откроем доступ.'}
             </p>
           </div>
@@ -87,7 +87,7 @@ export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
           {intent === 'demo' && (
             <div className="demo-fields">
               <label htmlFor="demo-name">
-                Ваше имя <span>необязательно</span>
+                Имя <span>необязательно</span>
               </label>
               <input
                 id="demo-name"
@@ -97,10 +97,9 @@ export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 disabled={state === 'sending'}
-                placeholder="Как к вам обращаться"
               />
               <label htmlFor="demo-museum">
-                Музей <span>необязательно</span>
+                Название музея <span>необязательно</span>
               </label>
               <input
                 id="demo-museum"
@@ -110,7 +109,6 @@ export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
                 value={museum}
                 onChange={(e) => setMuseum(e.target.value)}
                 disabled={state === 'sending'}
-                placeholder="Название музея"
               />
             </div>
           )}
@@ -118,7 +116,7 @@ export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
             className={intent === 'waitlist' ? 'sr-only' : ''}
             htmlFor={id}
           >
-            Ваш e-mail
+            Электронная почта
           </label>
           <div className="email-row">
             <input
@@ -130,7 +128,7 @@ export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
               autoComplete="email"
               required
               maxLength={254}
-              placeholder="Ваш e-mail"
+              placeholder="name@museum.ru"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -155,7 +153,7 @@ export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
                 </>
               ) : (
                 <>
-                  Записаться
+                  Отправить заявку
                   <ArrowRight />
                 </>
               )}
@@ -169,7 +167,7 @@ export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
             )}
             {(!configured || state === 'unconfigured') && (
               <p className="form-unavailable">
-                Онлайн-запись скоро откроется. Пока напишите нам:{' '}
+                Заявку можно отправить по почте на{' '}
                 <a href="mailto:hello@vitrineapp.ru">hello@vitrineapp.ru</a>.
                 {state === 'unconfigured' && (
                   <strong> Заявка не отправлена.</strong>

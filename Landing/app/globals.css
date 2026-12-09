@@ -465,7 +465,7 @@ h1 em {
 .hero-bottom {
   grid-column: 1/-1;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   border-bottom: 1px solid var(--border);
   height: 83px;
