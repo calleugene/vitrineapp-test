@@ -1690,7 +1690,7 @@ h1 em {
   flex-direction: column;
   align-items: center;
   min-width: 0;
-  min-height: 310px;
+  min-height: 388px;
   padding: 32px 20px;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -1698,7 +1698,7 @@ h1 em {
   text-align: center;
 }
 .featured-plan {
-  min-height: 334px;
+  min-height: 412px;
   padding-block: 44px;
   box-shadow: 0 8px 26px #2530611a;
 }
@@ -1710,8 +1710,13 @@ h1 em {
   font-size: clamp(19px, 2vw, 25px);
   font-weight: 600;
 }
-.waitlist-plan-description {
-  margin-bottom: 28px;
+.waitlist-plan-features {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 28px;
+  padding-inline-start: 1.15em;
+  list-style: disc;
+  text-align: left;
   color: var(--text-secondary);
   line-height: 1.55;
 }

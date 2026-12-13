@@ -44,9 +44,36 @@ const nav = [
   ['Вопросы', 'faq'],
 ];
 const pricingPlans = [
-  { name: 'Бесплатный', price: '0 ₽', description: 'Для знакомства с редактором.' },
-  { name: 'Плюс', price: 'Цена будет объявлена', description: 'Для музеев, которые готовят маршрут по выставке.', featured: true },
-  { name: 'Продвинутый', price: 'Цена будет объявлена', description: 'Для команд, которые ведут несколько выставок.' },
+  {
+    name: 'Бесплатный',
+    price: '0 ₽',
+    features: [
+      'Редактор историй экспонатов',
+      'Текст и фотографии в истории',
+      'Публикация по ссылке и QR-коду',
+    ],
+  },
+  {
+    name: 'Плюс',
+    price: 'Цена будет объявлена',
+    featured: true,
+    features: [
+      'Возможности бесплатного тарифа',
+      'Маршруты из нескольких экспонатов',
+      'Аудио, видео, тесты и 3D-модели',
+      'Больше просмотров историй',
+    ],
+  },
+  {
+    name: 'Продвинутый',
+    price: 'Цена будет объявлена',
+    features: [
+      'Возможности тарифа «Плюс»',
+      'Маршруты для нескольких выставок',
+      'Статистика просмотров и прохождения маршрутов',
+      'Встраивание историй на сайт музея',
+    ],
+  },
 ] as const;
 type PricingPlan = (typeof pricingPlans)[number]['name'];
 type Waitlist = (source: string, plan?: PricingPlan) => void;
@@ -146,12 +173,12 @@ function Hero({ onWaitlist }: { onWaitlist: Waitlist }) {
     <section className="hero container" aria-labelledby="hero-heading">
       <div className="hero-copy">
         <h1 id="hero-heading">
-          Интерактивные экспонаты<br />
-          <em>для музеев</em>
+          Конструктор интерактивных экспозиций<br />
+          <em>для музеев и выставок</em>
         </h1>
         <p className="hero-description">
-          У экспоната посетитель сканирует QR-код и открывает его историю на телефоне.
-          В «Витрине» вы можете дополнить рассказ фотографиями, аудио и видео, а затем объединить истории в маршрут по выставке.
+          Соберите историю экспоната из рассказа, фотографий, видео и вопросов.
+          Разместите QR-код рядом с предметом, чтобы посетители могли открыть историю в зале.
         </p>
         <div className="hero-actions">
           <Button onClick={() => onWaitlist('hero')}>Запросить демонстрацию</Button>
@@ -492,7 +519,7 @@ function Pricing({ onWaitlist }: { onWaitlist: Waitlist }) {
       <div className="container reveal">
         <div className="pricing-heading">
           <h2 id="prices-heading">Стоимость</h2>
-          <p>Выберите тариф и оставьте почту. Напишем, когда откроется доступ.</p>
+          <p>Планируемый состав тарифов. Оставьте почту, чтобы узнать об открытии доступа.</p>
         </div>
         <div className="waitlist-plans">
           {pricingPlans.map((plan) => (
@@ -502,7 +529,9 @@ function Pricing({ onWaitlist }: { onWaitlist: Waitlist }) {
             >
               <h3>{plan.name}</h3>
               <p className="waitlist-plan-price">{plan.price}</p>
-              <p className="waitlist-plan-description">{plan.description}</p>
+              <ul className="waitlist-plan-features">
+                {plan.features.map((feature) => <li key={feature}>{feature}</li>)}
+              </ul>
               <button
                 type="button"
                 className={'featured' in plan ? 'button' : 'button outline-button'}
