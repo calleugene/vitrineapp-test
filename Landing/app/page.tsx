@@ -46,7 +46,7 @@ const nav = [
 const pricingPlans = [
   {
     name: 'Бесплатный',
-    price: '0 ₽',
+    price: '0',
     features: [
       'До 3 экспонатов для создания и редактирования',
       '1 000 просмотров в месяц на музей',
@@ -56,7 +56,7 @@ const pricingPlans = [
   },
   {
     name: 'Плюс',
-    price: 'Цена будет объявлена',
+    price: '9 999',
     featured: true,
     features: [
       'До 300 экспонатов',
@@ -68,7 +68,7 @@ const pricingPlans = [
   },
   {
     name: 'Продвинутый',
-    price: 'Цена будет объявлена',
+    price: '12 000',
     features: [
       'Создание и редактирование экспонатов без ограничений',
       'Просмотры без ограничений и доступ по QR-коду',
@@ -522,7 +522,6 @@ function Pricing({ onWaitlist }: { onWaitlist: Waitlist }) {
       <div className="container reveal">
         <div className="pricing-heading">
           <h2 id="prices-heading">Стоимость</h2>
-          <p>Оставьте почту, чтобы узнать, когда откроется доступ к выбранному тарифу.</p>
         </div>
         <div className="waitlist-plans">
           {pricingPlans.map((plan) => (
@@ -531,7 +530,9 @@ function Pricing({ onWaitlist }: { onWaitlist: Waitlist }) {
               className={'featured' in plan ? 'waitlist-plan featured-plan' : 'waitlist-plan'}
             >
               <h3>{plan.name}</h3>
-              <p className="waitlist-plan-price">{plan.price}</p>
+              <p className="waitlist-plan-price">
+                {plan.price} ₽ <span>в месяц</span>
+              </p>
               <ul className="waitlist-plan-features">
                 {plan.features.map((feature) => <li key={feature}>{feature}</li>)}
               </ul>

@@ -1674,13 +1674,10 @@ h1 em {
 .pricing-section .pricing-heading {
   text-align: center;
 }
-.pricing-section .pricing-heading > p {
-  margin-inline: auto;
-}
 .waitlist-plans {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: center;
+  align-items: stretch;
   gap: clamp(16px, 2.5vw, 28px);
   max-width: 1080px;
   margin: clamp(36px, 6vw, 72px) auto 0;
@@ -1698,9 +1695,8 @@ h1 em {
   text-align: center;
 }
 .featured-plan {
-  min-height: 412px;
-  padding-block: 44px;
-  box-shadow: 0 8px 26px #2530611a;
+  background: #eef0ff;
+  border-color: #d3d7f0;
 }
 .waitlist-plan h3 {
   font-size: 24px;
@@ -1709,6 +1705,11 @@ h1 em {
   margin: 22px 0 12px;
   font-size: clamp(19px, 2vw, 25px);
   font-weight: 600;
+}
+.waitlist-plan-price > span {
+  color: var(--text-secondary);
+  font-size: 0.65em;
+  font-weight: 400;
 }
 .waitlist-plan-features {
   display: grid;
