@@ -43,7 +43,13 @@ const nav = [
   ['Цены', 'prices'],
   ['Вопросы', 'faq'],
 ];
-type Waitlist = (source: string) => void;
+const pricingPlans = [
+  { name: 'Бесплатный', price: '0 ₽', description: 'Для знакомства с редактором.' },
+  { name: 'Плюс', price: 'Цена будет объявлена', description: 'Для музеев, которые готовят маршрут по выставке.', featured: true },
+  { name: 'Продвинутый', price: 'Цена будет объявлена', description: 'Для команд, которые ведут несколько выставок.' },
+] as const;
+type PricingPlan = (typeof pricingPlans)[number]['name'];
+type Waitlist = (source: string, plan?: PricingPlan) => void;
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
     <p className="section-label">
@@ -484,12 +490,29 @@ function Pricing({ onWaitlist }: { onWaitlist: Waitlist }) {
   return (
     <section id="prices" className="section pricing-section" aria-labelledby="prices-heading">
       <div className="container reveal">
-        <div className="section-top">
-          <div>
-            <h2 id="prices-heading">Цены</h2>
-            <p>Пришлём стоимость и условия подключения на вашу почту.</p>
-          </div>
-          <Button onClick={() => onWaitlist('pricing')}>Узнать стоимость</Button>
+        <div className="pricing-heading">
+          <h2 id="prices-heading">Стоимость</h2>
+          <p>Выберите тариф и оставьте почту. Напишем, когда откроется доступ.</p>
+        </div>
+        <div className="waitlist-plans">
+          {pricingPlans.map((plan) => (
+            <article
+              key={plan.name}
+              className={'featured' in plan ? 'waitlist-plan featured-plan' : 'waitlist-plan'}
+            >
+              <h3>{plan.name}</h3>
+              <p className="waitlist-plan-price">{plan.price}</p>
+              <p className="waitlist-plan-description">{plan.description}</p>
+              <button
+                type="button"
+                className={'featured' in plan ? 'button' : 'button outline-button'}
+                aria-label={`Лист ожидания тарифа «${plan.name}»`}
+                onClick={() => onWaitlist('pricing', plan.name)}
+              >
+                Лист ожидания
+              </button>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -676,11 +699,12 @@ export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [leadContext, setLeadContext] = useState<{
     source: string;
+    plan?: PricingPlan;
   }>({ source: 'final-cta' });
   const trigger = useRef<HTMLElement | null>(null);
-  const waitlist: Waitlist = (source) => {
+  const waitlist: Waitlist = (source, plan) => {
     if (!isModalOpen) trigger.current = document.activeElement as HTMLElement;
-    setLeadContext({ source });
+    setLeadContext({ source, plan });
     setIsModalOpen(true);
   };
   useEffect(() => {
@@ -733,14 +757,18 @@ export default function App() {
             <X size={21} />
           </DialogClose>
           <DialogTitle className="dialog-heading">
-            {leadContext.source === 'pricing' ? 'Узнайте стоимость подключения' : 'Демонстрация «Витрины»'}
+            {leadContext.plan ? `Лист ожидания тарифа «${leadContext.plan}»` : 'Демонстрация «Витрины»'}
           </DialogTitle>
           <DialogDescription className="dialog-description">
-            {leadContext.source === 'pricing'
-              ? 'Укажите электронную почту, чтобы получить стоимость и условия подключения.'
+            {leadContext.plan
+              ? 'Оставьте почту. Напишем, когда откроется доступ к тарифу.'
               : 'Укажите почту. Напишем, чтобы договориться о показе редактора и обсудить ваш первый маршрут.'}
           </DialogDescription>
-          <LeadForm intent="demo" source={leadContext.source} />
+          <LeadForm
+            intent={leadContext.plan ? 'waitlist' : 'demo'}
+            source={leadContext.source}
+            plan={leadContext.plan}
+          />
         </DialogContent>
       </Dialog>
     </>

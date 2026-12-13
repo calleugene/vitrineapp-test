@@ -782,9 +782,6 @@ h1 em {
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
-.pricing-section .section-top {
-  margin-bottom: 0;
-}
 @media (max-width: 700px) {
   .museum-problem > .container,
   .value-layout .value-grid,
@@ -1673,6 +1670,64 @@ h1 em {
 .pricing-heading > p:not(.section-label) {
   max-width: 600px;
   margin-inline: auto;
+}
+.pricing-section .pricing-heading {
+  text-align: center;
+}
+.pricing-section .pricing-heading > p {
+  margin-inline: auto;
+}
+.waitlist-plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(16px, 2.5vw, 28px);
+  max-width: 1080px;
+  margin: clamp(36px, 6vw, 72px) auto 0;
+}
+.waitlist-plan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: 310px;
+  padding: 32px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: center;
+}
+.featured-plan {
+  min-height: 334px;
+  padding-block: 44px;
+  box-shadow: 0 8px 26px #2530611a;
+}
+.waitlist-plan h3 {
+  font-size: 24px;
+}
+.waitlist-plan-price {
+  margin: 22px 0 12px;
+  font-size: clamp(19px, 2vw, 25px);
+  font-weight: 600;
+}
+.waitlist-plan-description {
+  margin-bottom: 28px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.waitlist-plan > .button {
+  justify-content: center;
+  margin-top: auto;
+}
+@media (max-width: 720px) {
+  .waitlist-plans {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 420px;
+  }
+  .waitlist-plan {
+    min-height: 0;
+    padding-block: 30px;
+  }
 }
 .billing-toggle {
   display: inline-flex;

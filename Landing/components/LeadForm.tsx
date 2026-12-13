@@ -4,7 +4,6 @@ import { sendLead, validEmail, type Lead } from '@/lib/leads';
 
 type Props = Omit<Lead, 'email' | 'name' | 'museum'>;
 export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
-  const isPricing = source === 'pricing';
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [museum, setMuseum] = useState('');
@@ -69,9 +68,7 @@ export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
       className={`lead-form ${intent === 'demo' ? 'demo-form' : ''}`}
       onSubmit={submit}
       noValidate
-      aria-label={
-        isPricing ? 'Запрос стоимости' : intent === 'waitlist' ? 'Лист ожидания' : 'Заявка на демонстрацию'
-      }
+      aria-label={intent === 'waitlist' ? 'Лист ожидания' : 'Заявка на демонстрацию'}
     >
       {state === 'success' ? (
         <output className="success-message">
@@ -79,11 +76,9 @@ export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
           <div>
             <strong>Заявка отправлена</strong>
             <p>
-              {isPricing
-                ? 'Пришлём стоимость и условия подключения на указанную почту.'
-                : intent === 'demo'
-                  ? 'Напишем на указанную почту, чтобы договориться о демонстрации.'
-                  : 'Мы напишем, когда откроем доступ.'}
+              {intent === 'demo'
+                ? 'Напишем на указанную почту, чтобы договориться о демонстрации.'
+                : 'Напишем, когда откроется доступ к тарифу.'}
             </p>
           </div>
         </output>
@@ -158,7 +153,7 @@ export function LeadForm({ intent, source, plan, billingPeriod }: Props) {
                 </>
               ) : (
                 <>
-                  {isPricing ? 'Запросить стоимость' : 'Отправить заявку'}
+                  {intent === 'waitlist' ? 'Записаться' : 'Отправить заявку'}
                   <ArrowRight />
                 </>
               )}
