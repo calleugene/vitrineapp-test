@@ -7,7 +7,15 @@ export default defineConfig({
   plugins: [react()],
   css: { postcss: { plugins: [tailwindcss()] } },
   resolve: { alias: { '@': fileURLToPath(new URL('.', import.meta.url)) } },
-  server: { host: '127.0.0.1', port: 5173, strictPort: true },
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: true,
+    proxy: {
+      '/api/artifacts/api/v1/public/museums': { target: 'https://vitrineapp.ru', changeOrigin: true },
+      '/media-files': { target: 'https://vitrineapp.ru', changeOrigin: true },
+    },
+  },
   build: {
     target: 'safari15',
     rollupOptions: {

@@ -15,8 +15,7 @@ import {
   Link2,
   Plus,
   Mail,
-  Image as ImageIcon,
-  Headphones,
+  ListChecks,
   Route,
   type LucideIcon,
 } from 'lucide-react';
@@ -33,7 +32,6 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from '@/components/ui/accordion';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { photo } from '@/components/ProductMockup';
 import { LeadForm } from '@/components/LeadForm';
 
@@ -44,8 +42,6 @@ const nav = [
   ['С чего начать', 'start'],
   ['Вопросы', 'faq'],
 ];
-type ModalKind = 'demo' | 'story';
-type OpenModal = (kind: ModalKind, exhibitId?: string) => void;
 type Waitlist = (source: string) => void;
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
@@ -144,19 +140,15 @@ function Hero({ onWaitlist }: { onWaitlist: Waitlist }) {
       <div className="hero-copy">
         <SectionLabel>МУЗЕЙ БЛИЖЕ, ЧЕМ КАЖЕТСЯ</SectionLabel>
         <h1 id="hero-heading">
-          Цифровые маршруты<br />
+          Интерактивные экспонаты<br />
           <em>для музеев</em>
         </h1>
         <p className="hero-description">
-          Соберите маршрут по выставке в визуальном редакторе. Добавьте к экспонатам
-          тексты, фотографии, аудио и видео. Посетители откроют маршрут по QR-коду
-          в браузере телефона.
+          Создайте маршрут по выставке. Добавьте к экспонатам тексты, фото, аудио и видео.
+          Посетители откроют маршрут на телефоне по QR-коду.
         </p>
         <div className="hero-actions">
           <Button onClick={() => onWaitlist('hero')}>Запросить демонстрацию</Button>
-          <a className="video-button" href="#stories">
-            Посмотреть примеры
-          </a>
         </div>
       </div>
       <div className="hero-visual">
@@ -228,29 +220,20 @@ function FeatureCard({
 }
 function ProductValue() {
   return (
-    <section id="product" className="section product-value">
+    <section id="product" className="section product-value" aria-labelledby="product-heading">
       <div className="container value-layout reveal">
         <div className="section-copy">
-          <h2>
-            Что можно сделать<br />
-            <em>в «Витрине»</em>
-          </h2>
+          <h2 id="product-heading">Что можно сделать <em>в «Витрине»</em></h2>
         </div>
         <div className="value-grid">
-          <FeatureCard icon={FileText} title="Собрать маршрут">
-            Выберите экспонаты и задайте порядок, в котором их увидит посетитель.
+          <FeatureCard icon={FileText} title="Подготовить рассказ и фотографии">
+            Расскажите об экспонате и покажите детали на фотографиях.
           </FeatureCard>
-          <FeatureCard icon={QrCode} title="Разместить QR-код в зале">
-            Распечатайте QR-код и разместите его рядом с экспонатом или у входа.
+          <FeatureCard icon={ListChecks} title="Добавить тест">
+            Задайте вопрос о выставке и предложите несколько вариантов ответа.
           </FeatureCard>
-          <FeatureCard
-            icon={Route}
-            title="Поделиться ссылкой"
-          >
-            Добавьте ссылку на маршрут на сайт музея или в анонс выставки.
-          </FeatureCard>
-          <FeatureCard icon={UsersRound} title="Подготовить авторский рассказ">
-            Методист или куратор сам выбирает, о чём рассказать и какие материалы показать.
+          <FeatureCard icon={Box} title="Добавить 3D-модель">
+            Дайте посетителям возможность рассмотреть предмет с разных сторон.
           </FeatureCard>
         </div>
       </div>
@@ -298,7 +281,7 @@ function Scenarios() {
     </section>
   );
 }
-function EditorDemo({ open }: { open: OpenModal }) {
+function EditorDemo({ onWaitlist }: { onWaitlist: Waitlist }) {
   return (
     <section id="features" className="section editor-section">
       <div className="container reveal">
@@ -309,7 +292,7 @@ function EditorDemo({ open }: { open: OpenModal }) {
               Добавляйте текст, фото, аудио и видео в готовые блоки.
             </p>
           </div>
-          <Button variant="outline-button" onClick={() => open('demo')}>
+          <Button variant="outline-button" onClick={() => onWaitlist('demo-modal')}>
             Запросить демонстрацию
           </Button>
         </div>
@@ -405,131 +388,121 @@ function GettingStarted({ onWaitlist }: { onWaitlist: Waitlist }) {
             <h3>Кто готовит маршрут</h3>
             <p>Методист или куратор собирает маршрут. Коллеги проверяют тексты и последовательность показа экспонатов.</p>
           </article>
-          <article className="start-next">
-            <Mail size={26} aria-hidden="true" />
-            <h3>Что будет после заявки</h3>
-            <p>Напишем вам на почту и согласуем время демонстрации. На встрече покажем редактор, обсудим идею первого маршрута и расскажем, как подключить «Витрину» и сколько это стоит.</p>
-            <a href="mailto:hello@vitrineapp.ru">hello@vitrineapp.ru</a>
-          </article>
         </div>
       </div>
     </section>
   );
 }
-const exhibits = [
-  {
-    image: 'exhibit-landscape',
-    category: 'ЖИВОПИСЬ',
-    title: 'Тишина у воды',
-    description: 'Речной пейзаж',
-    icon: Headphones,
-  },
-  {
-    image: 'exhibit-sculpture',
-    category: 'СКУЛЬПТУРА',
-    title: 'Античный портрет',
-    description: 'Мраморный бюст',
-    icon: QrCode,
-  },
-  {
-    image: 'exhibit-vase',
-    category: 'ДЕКОРАТИВНОЕ ИСКУССТВО',
-    title: 'Узор на вазе',
-    description: 'Повторяющийся орнамент',
-    icon: Box,
-  },
-];
-function ImageCard({ index, open }: { index: number; open: OpenModal }) {
-  const { image, category, title, description, icon: Icon } = exhibits[index];
+const featuredCodes = ['0AYIC', 'LREYV', 'H1V04'];
+
+type PublicExhibit = {
+  public_code: string;
+  title: string;
+  short_description?: string;
+  cover_url?: string;
+  status: string;
+  visibility: string;
+};
+
+function ExhibitStories() {
+  const [exhibits, setExhibits] = useState<PublicExhibit[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const museumId = 'mus_4598ebe4b3c7e346b32acb8b8a1b570d';
+    fetch(`/api/artifacts/api/v1/public/museums/${museumId}/artifacts`, {
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const { artifacts }: { artifacts: PublicExhibit[] } = await response.json();
+        if (!Array.isArray(artifacts) || controller.signal.aborted) return;
+        setExhibits(featuredCodes.flatMap((code) =>
+          artifacts.filter((item) =>
+            item.public_code === code && item.status === 'published' && item.visibility === 'public'
+          )
+        ));
+      })
+      .catch(() => {
+        // The catalogue link is available even when the API fails.
+      });
+    return () => controller.abort();
+  }, []);
+
   return (
-    <button
-      className={`image-card image-card-${index}`}
-      onClick={() => open('story', image)}
-      aria-label={`Открыть пример «${title}»`}
-    >
-      <div className="image-card-photo">
-        <img
-          src={photo(image)}
-          alt=""
-          width={1024}
-          height={1536}
-          loading="lazy"
-        />
-        <span className="image-badge">
-          <Icon size={17} aria-hidden="true" />
-        </span>
+    <section id="stories" className="section story-section" aria-labelledby="stories-heading">
+      <div className="container reveal">
+        <div className="section-top">
+          <div>
+            <h2 id="stories-heading">Примеры историй об экспонатах</h2>
+            <p>Откройте истории, опубликованные в «Витрине».</p>
+          </div>
+          <a className="text-link" href="/museums">
+            Каталог музеев <ArrowRight size={18} aria-hidden="true" />
+          </a>
+        </div>
+        {exhibits.length > 0 && (
+          <div className="published-stories">
+            {exhibits.map((exhibit) => (
+              <a className="image-card" key={exhibit.public_code} href={`/exhibits/${exhibit.public_code}`}>
+                {exhibit.cover_url && (
+                  <div className="image-card-photo">
+                    <img src={exhibit.cover_url} alt="" loading="lazy" />
+                  </div>
+                )}
+                <div className="image-card-copy">
+                  <span>Луговой парк</span>
+                  <h3>{exhibit.title}</h3>
+                  {exhibit.short_description && <p>{exhibit.short_description}</p>}
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
       </div>
-      <div className="image-card-copy">
-        <span>{category}</span>
-        <h3>{title}</h3>
-        <p>{description}</p>
-      </div>
-    </button>
+    </section>
   );
 }
-function ExhibitStories({ open }: { open: OpenModal }) {
+
+function Pricing({ onWaitlist }: { onWaitlist: Waitlist }) {
   return (
-    <section id="stories" className="section story-section">
-      <div className="container stories-layout reveal">
-        <div className="section-copy">
-          <h2>Примеры историй <em>об экспонатах</em></h2>
-          <p>
-            Покажите деталь крупным планом, добавьте аудиокомментарий или
-            предложите посетителю найти что-то на картине.
-          </p>
-          <button className="text-link" onClick={() => open('story')}>
-            Открыть пример
-            <ArrowRight size={18} />
-          </button>
-          <p className="example-note">Демонстрационные материалы «Витрины» с иллюстрациями.</p>
-        </div>
-        <div className="image-stack">
-          {exhibits.map((item, i) => (
-            <ImageCard key={item.image} index={i} open={open} />
-          ))}
+    <section id="prices" className="section pricing-section" aria-labelledby="prices-heading">
+      <div className="container reveal">
+        <div className="section-top">
+          <div>
+            <h2 id="prices-heading">Цены</h2>
+            <p>Оставьте e-mail, чтобы узнать стоимость и условия подключения для вашего музея.</p>
+          </div>
+          <Button onClick={() => onWaitlist('pricing')}>Узнать стоимость</Button>
         </div>
       </div>
     </section>
   );
 }
+
 const faqs = [
   [
-    'Сколько стоит подключение?',
-    'Обсудим стоимость на демонстрации. Можно также написать на hello@vitrineapp.ru и рассказать, для какой экспозиции вы готовите маршрут.',
-  ],
-  [
-    'Что подготовить для первого маршрута?',
-    'Достаточно темы, списка экспонатов, коротких текстов и фотографий. Готовые аудио и видео можно добавить к отдельным экспонатам.',
-  ],
-  [
     'Что нужно посетителю, чтобы открыть маршрут?',
-    'Достаточно смартфона с браузером и интернетом. Посетитель сканирует QR-код камерой или переходит по ссылке. Установка приложения не требуется.',
+    'Телефон с браузером и доступом в интернет. Маршрут открывается по ссылке или QR-коду.',
   ],
   [
-    'Нужен ли разработчик, чтобы собрать маршрут?',
-    'Методист или куратор может самостоятельно собрать и опубликовать маршрут в визуальном редакторе.',
+    'Нужен ли разработчик?',
+    'Методист или куратор может собрать и опубликовать маршрут самостоятельно в визуальном редакторе.',
   ],
   [
-    'Можно ли использовать свои изображения, аудио и видео?',
-    'Да. В истории можно добавлять собственные тексты, изображения, аудио и видео. Используйте материалы, на размещение которых у музея есть права.',
-  ],
-  [
-    'Как поделиться опубликованным маршрутом?',
-    'Разместите QR-код у входа или рядом с экспонатом. Ссылку на маршрут можно добавить на сайт музея или в анонс выставки.',
-  ],
-  [
-    'Можно ли встроить историю экспоната на сайт музея?',
-    'Да. Для опубликованного экспоната в кабинете доступен пункт «Встроить на сайт». Скопируйте код вставки и передайте сотруднику, который поддерживает сайт музея.',
+    'Можно ли встроить историю на свой сайт?',
+    'Да. Откройте опубликованный экспонат в кабинете и выберите «Встроить на сайт», чтобы скопировать код вставки.',
   ],
   [
     'Кто готовит содержание маршрута?',
-    'Команда музея выбирает тему и готовит материалы. Методист или куратор собирает из них маршрут и публикует его в «Витрине».',
+    'Команда музея выбирает тему и экспонаты, готовит тексты, фотографии и другие материалы.',
   ],
   [
-    'Можно ли перенести материалы из действующего аудиогида?',
-    'Готовые тексты, изображения, аудио и видео можно загрузить в редактор. Если нужен автоматический перенос, напишите нам и укажите, в каком формате хранятся материалы.',
+    'Как опубликовать маршрут?',
+    'Опубликуйте маршрут в кабинете методиста. Поделитесь ссылкой или разместите QR-код рядом с экспонатом.',
   ],
 ];
+
 function FAQ() {
   const [expanded, setExpanded] = useState<string[]>([]);
   const all = expanded.length === faqs.length;
@@ -618,11 +591,7 @@ function FinalCTA({
     </section>
   );
 }
-function Footer({
-  onWaitlist,
-}: {
-  onWaitlist: Waitlist;
-}) {
+function Footer() {
   return (
     <footer className="footer">
       <div className="container">
@@ -673,7 +642,6 @@ function Footer({
             </a>
           </div>
           <div className="footer-contact">
-            <Button onClick={() => onWaitlist('footer')}>Запросить демонстрацию</Button>
             <a href="mailto:hello@vitrineapp.ru">
               <Mail size={17} aria-hidden="true" />
               hello@vitrineapp.ru
@@ -687,79 +655,15 @@ function Footer({
     </footer>
   );
 }
-function StoryExample({ exhibitId }: { exhibitId: string }) {
-  return (
-    <Tabs defaultValue={exhibitId} className="story-example">
-      <TabsList className="story-tabs" aria-label="Истории экспонатов">
-        {exhibits.map(({ image, category }) => (
-          <TabsTrigger value={image} key={image}>
-            {category === 'ДЕКОРАТИВНОЕ ИСКУССТВО'
-              ? 'Детали'
-              : category === 'ЖИВОПИСЬ'
-                ? 'Живопись'
-                : 'Скульптура'}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      {exhibits.map(({ image, title, description }, index) => (
-        <TabsContent
-          value={image}
-          key={image}
-          className="story-example-content"
-        >
-          <img src={photo(image)} alt={title} width={1024} height={1536} />
-          <div>
-            <h3>{title}</h3>
-            <p className="story-subtitle">{description}</p>
-            <p>
-              {
-                [
-                  'Начните со светлого берега и проследите за изгибом реки. Он ведёт взгляд мимо деревьев в глубину картины.',
-                  'Присмотритесь к волосам на мраморном бюсте. Сравните глубокие линии между прядями с гладкой поверхностью лица.',
-                  'Найдите повторяющийся мотив на вазе. Проследите, как он меняется от основания к горлышку.',
-                ][index]
-              }
-            </p>
-            <div className="story-observation">
-              <ImageIcon size={20} />
-              <span>
-                {
-                  [
-                    'Где на картине самые тёплые оттенки?',
-                    'Какие детали лица подчёркивает свет?',
-                    'Где орнамент плотнее всего?',
-                  ][index]
-                }
-              </span>
-            </div>
-            <p className="sample-disclaimer">
-              Демонстрационная история. Изображение создано для примера.
-            </p>
-          </div>
-        </TabsContent>
-      ))}
-    </Tabs>
-  );
-}
 export default function App() {
-  const [modal, setModal] = useState<ModalKind>('demo');
-  const [exhibitId, setExhibitId] = useState(exhibits[0].image);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [leadContext, setLeadContext] = useState<{
     source: string;
   }>({ source: 'final-cta' });
   const trigger = useRef<HTMLElement | null>(null);
-  const open: OpenModal = (kind, selectedExhibit = exhibits[0].image) => {
-    if (!isModalOpen) trigger.current = document.activeElement as HTMLElement;
-    if (kind === 'demo') setLeadContext({ source: 'demo-modal' });
-    if (kind === 'story') setExhibitId(selectedExhibit);
-    setModal(kind);
-    setIsModalOpen(true);
-  };
   const waitlist: Waitlist = (source) => {
     if (!isModalOpen) trigger.current = document.activeElement as HTMLElement;
     setLeadContext({ source });
-    setModal('demo');
     setIsModalOpen(true);
   };
   useEffect(() => {
@@ -789,20 +693,21 @@ export default function App() {
         <Hero onWaitlist={waitlist} />
         <ProductValue />
         <Scenarios />
-        <EditorDemo open={open} />
+        <EditorDemo onWaitlist={waitlist} />
         <HowItWorks />
-        <ExhibitStories open={open} />
+        <ExhibitStories />
         <GettingStarted onWaitlist={waitlist} />
+        <Pricing onWaitlist={waitlist} />
         <FAQ />
         <FinalCTA onWaitlist={waitlist} />
       </main>
-      <Footer onWaitlist={waitlist} />
+      <Footer />
       <Dialog
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
       >
         <DialogContent
-          className={`vitrina-dialog ${modal === 'story' ? 'wide-dialog' : ''}`}
+          className="vitrina-dialog"
           showCloseButton={false}
           finalFocus={trigger}
         >
@@ -810,17 +715,14 @@ export default function App() {
             <X size={21} />
           </DialogClose>
           <DialogTitle className="dialog-heading">
-            {modal === 'demo'
-              ? 'Демонстрация «Витрины»'
-              : 'Примеры историй об экспонатах'}
+            {leadContext.source === 'pricing' ? 'Узнайте стоимость подключения' : 'Демонстрация «Витрины»'}
           </DialogTitle>
           <DialogDescription className="dialog-description">
-            {modal === 'demo'
-              ? 'Укажите почту. Напишем, чтобы договориться о показе редактора и обсудить ваш первый маршрут.'
-              : 'Выберите экспонат и откройте его историю.'}
+            {leadContext.source === 'pricing'
+              ? 'Оставьте e-mail, и мы свяжемся с вами по поводу стоимости и условий подключения.'
+              : 'Укажите почту. Напишем, чтобы договориться о показе редактора и обсудить ваш первый маршрут.'}
           </DialogDescription>
-          {modal === 'demo' && <LeadForm intent="demo" source={leadContext.source} />}
-          {modal === 'story' && <StoryExample key={exhibitId} exhibitId={exhibitId} />}
+          <LeadForm intent="demo" source={leadContext.source} />
         </DialogContent>
       </Dialog>
     </>
