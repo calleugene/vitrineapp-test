@@ -40,6 +40,7 @@ const nav = [
   ['Редактор', 'features'],
   ['Как это работает', 'how-it-works'],
   ['С чего начать', 'start'],
+  ['Цены', 'prices'],
   ['Вопросы', 'faq'],
 ];
 type Waitlist = (source: string) => void;
@@ -138,14 +139,13 @@ function Hero({ onWaitlist }: { onWaitlist: Waitlist }) {
   return (
     <section className="hero container" aria-labelledby="hero-heading">
       <div className="hero-copy">
-        <SectionLabel>МУЗЕЙ БЛИЖЕ, ЧЕМ КАЖЕТСЯ</SectionLabel>
         <h1 id="hero-heading">
           Интерактивные экспонаты<br />
           <em>для музеев</em>
         </h1>
         <p className="hero-description">
-          Создайте маршрут по выставке. Добавьте к экспонатам тексты, фото, аудио и видео.
-          Посетители откроют маршрут на телефоне по QR-коду.
+          У экспоната посетитель сканирует QR-код и открывает его историю на телефоне.
+          В «Витрине» вы можете дополнить рассказ фотографиями, аудио и видео, а затем объединить истории в маршрут по выставке.
         </p>
         <div className="hero-actions">
           <Button onClick={() => onWaitlist('hero')}>Запросить демонстрацию</Button>
@@ -233,7 +233,7 @@ function ProductValue() {
             Задайте вопрос о выставке и предложите несколько вариантов ответа.
           </FeatureCard>
           <FeatureCard icon={Box} title="Добавить 3D-модель">
-            Дайте посетителям возможность рассмотреть предмет с разных сторон.
+            Посетители смогут повернуть модель и рассмотреть предмет с разных сторон.
           </FeatureCard>
         </div>
       </div>
@@ -289,7 +289,7 @@ function EditorDemo({ onWaitlist }: { onWaitlist: Waitlist }) {
           <div>
             <h2>Редактор маршрутов</h2>
             <p>
-              Добавляйте текст, фото, аудио и видео в готовые блоки.
+              Соберите маршрут в кабинете методиста и проверьте, как его увидят посетители.
             </p>
           </div>
           <Button variant="outline-button" onClick={() => onWaitlist('demo-modal')}>
@@ -300,7 +300,7 @@ function EditorDemo({ onWaitlist }: { onWaitlist: Waitlist }) {
           <article>
             <span className="experience-label">ДЛЯ КОМАНДЫ МУЗЕЯ</span>
             <h3>Кабинет методиста</h3>
-            <p>Добавьте экспонаты, проверьте, как маршрут выглядит на телефоне, и опубликуйте его.</p>
+            <p>Здесь музей собирает и публикует маршруты.</p>
             <a className="text-link" href="/methodist/">Открыть кабинет <ArrowUpRight size={18} aria-hidden="true" /></a>
           </article>
           <article>
@@ -333,7 +333,7 @@ function EditorDemo({ onWaitlist }: { onWaitlist: Waitlist }) {
 const steps = [
   { icon: FileText, title: 'Выберите экспонаты', text: 'Определите порядок и соберите материалы для каждой остановки.' },
   { icon: Route, title: 'Проверьте маршрут', text: 'Посмотрите на телефоне, как открываются тексты, фото и записи.' },
-  { icon: QrCode, title: 'Опубликуйте маршрут', text: 'После проверки откройте доступ посетителям.' },
+  { icon: QrCode, title: 'Опубликуйте маршрут', text: 'После публикации маршрут станет доступен по ссылке и QR-коду.' },
   {
     icon: UsersRound,
     title: 'Поделитесь маршрутом',
@@ -373,7 +373,7 @@ function GettingStarted({ onWaitlist }: { onWaitlist: Waitlist }) {
         <div className="section-top">
           <div>
             <h2 id="start-heading">Как запустить первый маршрут</h2>
-            <p>Возьмите несколько экспонатов из одного зала и проверьте маршрут на своём телефоне.</p>
+            <p>Начните с нескольких экспонатов из одного зала.</p>
           </div>
           <Button onClick={() => onWaitlist('getting-started')}>Запросить демонстрацию</Button>
         </div>
@@ -381,7 +381,7 @@ function GettingStarted({ onWaitlist }: { onWaitlist: Waitlist }) {
           <article>
             <FileText size={26} aria-hidden="true" />
             <h3>Что подготовить</h3>
-            <p>Выберите тему и экспонаты, которые её раскрывают. Для первого маршрута достаточно текстов и фотографий, которые музей вправе опубликовать. Если есть готовые аудио или видео, их тоже можно добавить.</p>
+            <p>Выберите тему и подберите экспонаты. Для первого маршрута хватит текстов и фотографий, которые музей вправе опубликовать. Если у вас есть аудио или видео, добавьте их к рассказу.</p>
           </article>
           <article>
             <UsersRound size={26} aria-hidden="true" />
@@ -435,7 +435,7 @@ function ExhibitStories() {
         <div className="section-top">
           <div>
             <h2 id="stories-heading">Примеры историй об экспонатах</h2>
-            <p>Откройте истории, опубликованные в «Витрине».</p>
+            <p>Истории из каталога «Витрины» открываются так же, как по QR-коду у экспоната.</p>
           </div>
           <a className="text-link" href="/museums">
             Каталог музеев <ArrowRight size={18} aria-hidden="true" />
@@ -471,7 +471,7 @@ function Pricing({ onWaitlist }: { onWaitlist: Waitlist }) {
         <div className="section-top">
           <div>
             <h2 id="prices-heading">Цены</h2>
-            <p>Оставьте e-mail, чтобы узнать стоимость и условия подключения для вашего музея.</p>
+            <p>Пришлём стоимость и условия подключения на вашу почту.</p>
           </div>
           <Button onClick={() => onWaitlist('pricing')}>Узнать стоимость</Button>
         </div>
@@ -483,15 +483,15 @@ function Pricing({ onWaitlist }: { onWaitlist: Waitlist }) {
 const faqs = [
   [
     'Что нужно посетителю, чтобы открыть маршрут?',
-    'Телефон с браузером и доступом в интернет. Маршрут открывается по ссылке или QR-коду.',
+    'Достаточно телефона с интернетом. Отсканируйте QR-код или перейдите по ссылке, и маршрут откроется в браузере.',
   ],
   [
     'Нужен ли разработчик?',
-    'Методист или куратор может собрать и опубликовать маршрут самостоятельно в визуальном редакторе.',
+    'Методист или куратор собирает и публикует маршрут в редакторе без программирования.',
   ],
   [
     'Можно ли встроить историю на свой сайт?',
-    'Да. Откройте опубликованный экспонат в кабинете и выберите «Встроить на сайт», чтобы скопировать код вставки.',
+    'Да. В меню опубликованного экспоната выберите «Встроить на сайт». Скопируйте код и вставьте его на нужную страницу.',
   ],
   [
     'Кто готовит содержание маршрута?',
@@ -512,7 +512,7 @@ function FAQ() {
         <div className="section-copy">
           <h2>Частые вопросы</h2>
           <p>
-            Другие вопросы можно отправить на{' '}
+            Если остались вопросы, напишите нам на{' '}
             <a href="mailto:hello@vitrineapp.ru">hello@vitrineapp.ru</a>.
           </p>
           <Button
@@ -580,7 +580,7 @@ function FinalCTA({
             Посмотрите, как устроена<br />«Витрина»
           </h2>
           <p>
-            На демонстрации покажем редактор и маршрут на телефоне. Можно обсудить вашу экспозицию и материалы для первого маршрута.
+            Покажем, как собрать маршрут в редакторе и открыть его на телефоне. Обсудим, с каких материалов вашей выставки можно начать.
           </p>
           <Button onClick={() => onWaitlist('final-cta')}>Запросить демонстрацию</Button>
           <p className="cta-note">
@@ -601,13 +601,14 @@ function Footer() {
               <img src={`${import.meta.env.BASE_URL}brand-mark.svg`} alt="Витрина" />
             </a>
             <p>
-              Редактор цифровых маршрутов для музеев и выставок.
+              Редактор маршрутов и интерактивных экспонатов для музеев.
             </p>
           </div>
           <div className="footer-column">
             <h3>Продукт</h3>
             <a href="#features">Редактор</a>
             <a href="#stories">Примеры</a>
+            <a href="#prices">Цены</a>
             <a href="#faq">Частые вопросы</a>
           </div>
           <div className="footer-column">
@@ -719,7 +720,7 @@ export default function App() {
           </DialogTitle>
           <DialogDescription className="dialog-description">
             {leadContext.source === 'pricing'
-              ? 'Оставьте e-mail, и мы свяжемся с вами по поводу стоимости и условий подключения.'
+              ? 'Укажите электронную почту, чтобы получить стоимость и условия подключения.'
               : 'Укажите почту. Напишем, чтобы договориться о показе редактора и обсудить ваш первый маршрут.'}
           </DialogDescription>
           <LeadForm intent="demo" source={leadContext.source} />
