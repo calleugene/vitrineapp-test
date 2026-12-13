@@ -223,11 +223,12 @@ footer[id],
 }
 .navigation {
   display: flex;
-  gap: 27px;
+  gap: clamp(14px, 1.4vw, 22px);
   font-size: 13px;
 }
 .navigation a {
   padding: 12px 0;
+  white-space: nowrap;
   transition: color 0.2s;
 }
 .navigation a:hover {
@@ -262,11 +263,30 @@ footer[id],
 .button:hover svg {
   transform: translateX(4px);
 }
-.header-cta {
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.5vw, 22px);
+  flex-shrink: 0;
+}
+.header-action {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
-  padding: 12px 22px;
-  gap: 20px;
-  font-size: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #18181b;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.header-demo {
+  color: var(--accent-hover);
+}
+.header-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .menu-button {
   display: none;
@@ -528,14 +548,14 @@ h1 em {
     padding: 15px;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1240px) {
   .navigation {
     display: none;
   }
   .menu-button {
     display: flex;
   }
-  .header-cta {
+  .header-actions {
     margin-left: auto;
   }
   .navigation.is-open {
@@ -550,6 +570,8 @@ h1 em {
     border-bottom: 1px solid var(--border);
     box-shadow: 0 10px 25px #18181b08;
   }
+}
+@media (max-width: 900px) {
   .hero {
     grid-template-columns: 1fr;
   }
@@ -596,15 +618,6 @@ h1 em {
   }
   .wordmark {
     font-size: 19px;
-  }
-  .header-cta {
-    font-size: 10px;
-    min-height: 40px;
-    padding: 10px 14px;
-    gap: 8px;
-  }
-  .header-cta svg {
-    width: 13px;
   }
   .navigation.is-open {
     top: 75px;
@@ -3246,11 +3259,6 @@ h1 em {
     height: 4px;
     margin-left: 0;
   }
-  .header-cta {
-    min-height: 40px;
-    padding-inline: 12px;
-    font-size: 9px;
-  }
   .menu-button {
     width: 44px;
     height: 44px;
@@ -3290,12 +3298,6 @@ h1 em {
   }
 }
 @media (max-width: 390px) {
-  .header-cta {
-    padding-inline: 10px;
-  }
-  .header-cta svg {
-    display: none;
-  }
   .wordmark {
     font-size: 16px;
   }

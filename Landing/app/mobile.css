@@ -4,7 +4,6 @@
   .experience-panels article { padding: 24px; }
   .experience-panels h3 { font-size: 30px; }
   .experience-panels p { font-size: 15px; }
-  .header-cta { max-width: 150px; }
 }
 @media (max-width: 767px) {
   html, body { overflow-x: visible; -webkit-text-size-adjust: 100%; }
@@ -15,8 +14,8 @@
   .header { height: 72px; }
   .header-inner { gap: 10px; }
   .header .wordmark { font-size: 17px; letter-spacing: .14em; flex-shrink: 0; }
-  .header-cta { font-size: 12px; min-height: 44px; padding: 10px 14px; gap: 0; white-space: nowrap; }
-  .header-cta svg { display: none; }
+  .header-actions { gap: 10px; }
+  .header-action { font-size: 12px; }
   .menu-button { flex: 0 0 44px; width: 44px; height: 44px; }
   .navigation.is-open { top: 71px; padding: 16px 20px 24px; gap: 4px; max-height: calc(100svh - 72px); overflow-y: auto; }
   .navigation a { display: flex; align-items: center; min-height: 48px; font-size: 16px; }
@@ -105,7 +104,6 @@
   .reveal.is-visible { animation: none; }
 }
 @media (max-width: 359px) {
-  .header-cta { padding-inline: 10px; font-size: 11px; }
   .header .wordmark { font-size: 15px; }
   .hero h1 { font-size: 36px; }
 }

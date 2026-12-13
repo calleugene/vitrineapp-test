@@ -36,12 +36,12 @@ import { photo } from '@/components/ProductMockup';
 import { LeadForm } from '@/components/LeadForm';
 
 const nav = [
-  ['О продукте', 'product'],
-  ['Редактор', 'features'],
-  ['Как это работает', 'how-it-works'],
-  ['С чего начать', 'start'],
-  ['Цены', 'prices'],
-  ['Вопросы', 'faq'],
+  ['Что посетитель увидит за QR-кодом', 'product'],
+  ['Редактор маршрутов', 'features'],
+  ['Как опубликовать маршрут', 'how-it-works'],
+  ['Как запустить первый маршрут', 'start'],
+  ['Стоимость', 'prices'],
+  ['Частые вопросы', 'faq'],
 ];
 const pricingPlans = [
   {
@@ -103,7 +103,7 @@ function Button({
     </button>
   );
 }
-function Header() {
+function Header({ onWaitlist }: { onWaitlist: Waitlist }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
@@ -121,7 +121,7 @@ function Header() {
       }
     };
     const resize = () => {
-      if (window.innerWidth > 900) setMenuOpen(false);
+      if (window.innerWidth > 1240) setMenuOpen(false);
     };
     window.addEventListener('keydown', close);
     window.addEventListener('resize', resize);
@@ -147,13 +147,15 @@ function Header() {
             </a>
           ))}
         </nav>
-        <a
-          className="button header-cta"
-          href="/methodist/"
-        >
-          Кабинет методиста
-          <ArrowUpRight aria-hidden="true" size={16} />
-        </a>
+        <div className="header-actions">
+          <button type="button" className="header-action header-demo" onClick={() => {
+            setMenuOpen(false);
+            onWaitlist('header');
+          }}>
+            Запросить демо
+          </button>
+          <a className="header-action" href="/methodist/">Войти в кабинет</a>
+        </div>
         <button
           ref={menuRef}
           className="menu-button"
@@ -795,7 +797,7 @@ export default function App() {
       <a className="skip-link" href="#main">
         К содержанию
       </a>
-      <Header />
+      <Header onWaitlist={waitlist} />
       <main id="main">
         <Hero onWaitlist={waitlist} />
         <MuseumProblem />
