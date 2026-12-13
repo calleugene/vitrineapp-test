@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /send-lead.php
+
+Sitemap: https://vitrineapp.ru/sitemap.xml
