@@ -9,7 +9,9 @@ export function useSession({setView}) {
   const [sessionChecking, setSessionChecking] = useState(() => Boolean(readStoredSession()?.accessToken && !readStoredSession()?.isMock));
   const [sessionCheckError, setSessionCheckError] = useState('');
   const [checkRevision,setCheckRevision] = useState(0);
-  const [authTab, setAuthTab] = useState('login');
+  const [authTab, setAuthTab] = useState(() =>
+    new URLSearchParams(window.location.search).get('auth') === 'register' ? 'register' : 'login'
+  );
   const [authForm, setAuthForm] = useState({
     loginEmail: window.localStorage.getItem('vitrina-remembered-email') || '',
     rememberMe: Boolean(window.localStorage.getItem('vitrina-remembered-email')),

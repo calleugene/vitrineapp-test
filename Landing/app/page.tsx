@@ -78,8 +78,7 @@ const pricingPlans = [
     ],
   },
 ] as const;
-type PricingPlan = (typeof pricingPlans)[number]['name'];
-type Waitlist = (source: string, plan?: PricingPlan) => void;
+type Waitlist = (source: string) => void;
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
     <p className="section-label">
@@ -516,7 +515,7 @@ function ExhibitStories() {
   );
 }
 
-function Pricing({ onWaitlist }: { onWaitlist: Waitlist }) {
+function Pricing() {
   return (
     <section id="prices" className="section pricing-section" aria-labelledby="prices-heading">
       <div className="container reveal">
@@ -536,14 +535,20 @@ function Pricing({ onWaitlist }: { onWaitlist: Waitlist }) {
               <ul className="waitlist-plan-features">
                 {plan.features.map((feature) => <li key={feature}>{feature}</li>)}
               </ul>
-              <button
-                type="button"
-                className={'featured' in plan ? 'button' : 'button outline-button'}
-                aria-label={`Лист ожидания тарифа «${plan.name}»`}
-                onClick={() => onWaitlist('pricing', plan.name)}
-              >
-                Лист ожидания
-              </button>
+              {plan.name === 'Бесплатный' ? (
+                <a className="button" href="/methodist/?auth=register">
+                  Зарегистрироваться
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className="button outline-button"
+                  aria-label={`Лист ожидания тарифа «${plan.name}»`}
+                  disabled
+                >
+                  Лист ожидания
+                </button>
+              )}
             </article>
           ))}
         </div>
@@ -757,12 +762,11 @@ export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [leadContext, setLeadContext] = useState<{
     source: string;
-    plan?: PricingPlan;
   }>({ source: 'final-cta' });
   const trigger = useRef<HTMLElement | null>(null);
-  const waitlist: Waitlist = (source, plan) => {
+  const waitlist: Waitlist = (source) => {
     if (!isModalOpen) trigger.current = document.activeElement as HTMLElement;
-    setLeadContext({ source, plan });
+    setLeadContext({ source });
     setIsModalOpen(true);
   };
   useEffect(() => {
@@ -797,7 +801,7 @@ export default function App() {
         <HowItWorks />
         <ExhibitStories />
         <GettingStarted onWaitlist={waitlist} />
-        <Pricing onWaitlist={waitlist} />
+        <Pricing />
         <FAQ />
         <FinalCTA onWaitlist={waitlist} />
       </main>
@@ -815,18 +819,12 @@ export default function App() {
             <X size={21} />
           </DialogClose>
           <DialogTitle className="dialog-heading">
-            {leadContext.plan ? `Лист ожидания тарифа «${leadContext.plan}»` : 'Демонстрация «Витрины»'}
+            Демонстрация «Витрины»
           </DialogTitle>
           <DialogDescription className="dialog-description">
-            {leadContext.plan
-              ? 'Оставьте почту. Напишем, когда откроется доступ к тарифу.'
-              : 'Укажите почту. Напишем, чтобы договориться о показе редактора и обсудить ваш первый маршрут.'}
+            Укажите почту. Напишем, чтобы договориться о показе редактора и обсудить ваш первый маршрут.
           </DialogDescription>
-          <LeadForm
-            intent={leadContext.plan ? 'waitlist' : 'demo'}
-            source={leadContext.source}
-            plan={leadContext.plan}
-          />
+          <LeadForm intent="demo" source={leadContext.source} />
         </DialogContent>
       </Dialog>
     </>

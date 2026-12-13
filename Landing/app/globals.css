@@ -1725,6 +1725,12 @@ h1 em {
   justify-content: center;
   margin-top: auto;
 }
+.waitlist-plan > .button:disabled {
+  cursor: default;
+  background: transparent;
+  color: var(--text-secondary);
+  transform: none;
+}
 @media (max-width: 720px) {
   .waitlist-plans {
     grid-template-columns: minmax(0, 1fr);
