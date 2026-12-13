@@ -218,22 +218,38 @@ function FeatureCard({
     </article>
   );
 }
+function MuseumProblem() {
+  return (
+    <section className="section museum-problem" aria-labelledby="problem-heading">
+      <div className="container reveal">
+        <div className="section-copy">
+          <h2 id="problem-heading">Обновляйте маршрут <em>силами музея</em></h2>
+        </div>
+        <div className="museum-problem-copy">
+          <p>К открытию выставки меняется список экспонатов, появляются новые фотографии и уточняются подписи. Если маршрут ведёт подрядчик, даже небольшую правку приходится согласовывать отдельно.</p>
+          <p>В «Витрине» методист сам обновляет материалы и публикует маршрут в редакторе. По статистике в кабинете команда видит, какие истории открывают посетители.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function ProductValue() {
   return (
     <section id="product" className="section product-value" aria-labelledby="product-heading">
       <div className="container value-layout reveal">
         <div className="section-copy">
-          <h2 id="product-heading">Что можно сделать <em>в «Витрине»</em></h2>
+          <h2 id="product-heading">Что посетитель увидит <em>за QR-кодом</em></h2>
         </div>
         <div className="value-grid">
-          <FeatureCard icon={FileText} title="Подготовить рассказ и фотографии">
-            Расскажите об экспонате и покажите детали на фотографиях.
+          <FeatureCard icon={FileText} title="История предмета">
+            Покажите, как выглядел предмет раньше, и расскажите, кто им пользовался. Дополните рассказ архивными снимками или фотографиями деталей.
           </FeatureCard>
-          <FeatureCard icon={ListChecks} title="Добавить тест">
-            Задайте вопрос о выставке и предложите несколько вариантов ответа.
+          <FeatureCard icon={ListChecks} title="Вопрос у экспоната">
+            Предложите угадать назначение незнакомого предмета. Когда посетитель выберет ответ, покажите объяснение.
           </FeatureCard>
-          <FeatureCard icon={Box} title="Добавить 3D-модель">
-            Посетители смогут повернуть модель и рассмотреть предмет с разных сторон.
+          <FeatureCard icon={Box} title="Экспонат в 3D">
+            Добавьте 3D-модель, которую можно повернуть на телефоне. Так посетитель увидит, например, клеймо на дне сосуда.
           </FeatureCard>
         </div>
       </div>
@@ -692,6 +708,7 @@ export default function App() {
       <Header />
       <main id="main">
         <Hero onWaitlist={waitlist} />
+        <MuseumProblem />
         <ProductValue />
         <Scenarios />
         <EditorDemo onWaitlist={waitlist} />

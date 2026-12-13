@@ -736,6 +736,24 @@ h1 em {
 .section-copy > .text-link {
   margin-top: 30px;
 }
+.museum-problem {
+  background: var(--surface-warm);
+}
+.museum-problem > .container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(24px, 6vw, 88px);
+}
+.museum-problem-copy {
+  max-width: 62ch;
+  color: var(--text-secondary);
+  font-size: 17px;
+  line-height: 1.65;
+}
+.museum-problem-copy p + p {
+  margin-top: 16px;
+}
 .product-value {
   background: #fff;
 }
@@ -768,6 +786,7 @@ h1 em {
   margin-bottom: 0;
 }
 @media (max-width: 700px) {
+  .museum-problem > .container,
   .value-layout .value-grid,
   .published-stories {
     grid-template-columns: minmax(0, 1fr);
