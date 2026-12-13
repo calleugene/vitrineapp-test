@@ -190,7 +190,7 @@ function Hero({ onWaitlist }: { onWaitlist: Waitlist }) {
         <img
           className="hero-photo"
           src={photo('hero-museum')}
-          alt="Смартфон в руке посетителя рядом со статуей в музейном зале"
+          alt="История придворного костюма на экране телефона рядом с музейной витриной"
           width={1536}
           height={1024}
           fetchPriority="high"
@@ -365,7 +365,7 @@ function EditorDemo({ onWaitlist }: { onWaitlist: Waitlist }) {
           <img
             className="service-photo"
             src={photo('service-in-museum')}
-            alt="Посетитель держит смартфон рядом с картиной и QR-кодом"
+            alt="Посетитель отвечает на вопрос о пейзаже на телефоне рядом с картиной"
             width={1536}
             height={1024}
             loading="lazy"
@@ -373,7 +373,7 @@ function EditorDemo({ onWaitlist }: { onWaitlist: Waitlist }) {
           <figcaption className="service-photo-caption">
             <span>
               <QrCode size={16} aria-hidden="true" />
-              Так посетитель открывает историю у экспоната
+              Вопрос о картине на телефоне посетителя
             </span>
           </figcaption>
         </figure>
