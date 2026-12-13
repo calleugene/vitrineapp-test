@@ -176,8 +176,8 @@ function Hero({ onWaitlist }: { onWaitlist: Waitlist }) {
     <section className="hero container" aria-labelledby="hero-heading">
       <div className="hero-copy">
         <h1 id="hero-heading">
-          Конструктор интерактивных экспозиций<br />
-          <em>для музеев и выставок</em>
+          Превратите поход в музей<br />
+          <em>в увлекательный квест</em>
         </h1>
         <p className="hero-description">
           Соберите историю экспоната из рассказа, фотографий, видео и вопросов.
