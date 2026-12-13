@@ -1724,6 +1724,29 @@ h1 em {
   justify-content: center;
   margin-top: auto;
 }
+.pricing-rules {
+  max-width: 760px;
+  margin: clamp(32px, 5vw, 56px) auto 0;
+  border-top: 1px solid var(--border);
+}
+.pricing-rules details {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.pricing-rules summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.pricing-rules p {
+  margin-top: 12px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+.pricing-rules blockquote {
+  margin: 16px 0 0;
+  padding-inline-start: 16px;
+  border-inline-start: 2px solid var(--border);
+}
 @media (max-width: 720px) {
   .waitlist-plans {
     grid-template-columns: minmax(0, 1fr);
