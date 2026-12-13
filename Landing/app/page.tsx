@@ -36,12 +36,12 @@ import { photo } from '@/components/ProductMockup';
 import { LeadForm } from '@/components/LeadForm';
 
 const nav = [
-  ['Что посетитель увидит за QR-кодом', 'product'],
-  ['Редактор маршрутов', 'features'],
-  ['Как опубликовать маршрут', 'how-it-works'],
-  ['Как запустить первый маршрут', 'start'],
+  ['Проблема', 'problem'],
+  ['Функционал', 'product'],
+  ['Как это работает', 'how-it-works'],
+  ['Примеры', 'stories'],
   ['Стоимость', 'prices'],
-  ['Частые вопросы', 'faq'],
+  ['FAQ', 'faq'],
 ];
 const pricingPlans = [
   {
@@ -121,7 +121,7 @@ function Header({ onWaitlist }: { onWaitlist: Waitlist }) {
       }
     };
     const resize = () => {
-      if (window.innerWidth > 1240) setMenuOpen(false);
+      if (window.innerWidth > 900) setMenuOpen(false);
     };
     window.addEventListener('keydown', close);
     window.addEventListener('resize', resize);
@@ -255,7 +255,7 @@ function FeatureCard({
 }
 function MuseumProblem() {
   return (
-    <section className="section museum-problem" aria-labelledby="problem-heading">
+    <section id="problem" className="section museum-problem" aria-labelledby="problem-heading">
       <div className="container reveal">
         <div className="section-copy">
           <h2 id="problem-heading">Обновляйте маршрут <em>силами музея</em></h2>

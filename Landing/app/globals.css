@@ -234,12 +234,6 @@ footer[id],
 .navigation a:hover {
   color: var(--accent-hover);
 }
-@media (min-width: 1241px) {
-  .navigation a[href="#how-it-works"],
-  .navigation a[href="#start"] {
-    display: none;
-  }
-}
 .button {
   background: #5d5fef;
   color: #fff;
@@ -554,7 +548,7 @@ h1 em {
     padding: 15px;
   }
 }
-@media (max-width: 1240px) {
+@media (max-width: 900px) {
   .navigation {
     display: none;
   }
