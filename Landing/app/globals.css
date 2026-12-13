@@ -1695,8 +1695,32 @@ h1 em {
   text-align: center;
 }
 .featured-plan {
-  background: #eef0ff;
-  border-color: #d3d7f0;
+  background: var(--surface-warm);
+  border-color: #adb1e5;
+  box-shadow: inset 0 3px 0 var(--accent), 0 10px 24px #25306112;
+}
+.featured-plan-benefit {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 12px;
+  margin: 8px 0 12px;
+  padding: 12px 14px;
+  border: 1px solid #d5d8f6;
+  border-radius: 8px;
+  background: var(--surface);
+  color: #33358f;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+}
+.featured-plan-benefit svg {
+  flex-shrink: 0;
+}
+.featured-plan .waitlist-plan-features {
+  align-self: stretch;
+  color: var(--text-primary);
 }
 .waitlist-plan h3 {
   font-size: 24px;

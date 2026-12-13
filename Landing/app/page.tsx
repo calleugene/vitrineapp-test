@@ -57,12 +57,10 @@ const pricingPlans = [
   {
     name: 'Плюс',
     price: '9 999',
-    featured: true,
+    highlight: 'QR-коды без квоты просмотров',
     features: [
       'До 300 экспонатов',
       'Редактирование без ограничений',
-      'Просмотры без ограничений',
-      'Экспонаты всегда открываются по QR-коду независимо от посещаемости',
       'Созданные материалы сохраняются',
     ],
   },
@@ -526,12 +524,18 @@ function Pricing() {
           {pricingPlans.map((plan) => (
             <article
               key={plan.name}
-              className={'featured' in plan ? 'waitlist-plan featured-plan' : 'waitlist-plan'}
+              className={'highlight' in plan ? 'waitlist-plan featured-plan' : 'waitlist-plan'}
             >
               <h3>{plan.name}</h3>
               <p className="waitlist-plan-price">
                 {plan.price} ₽ <span>в месяц</span>
               </p>
+              {'highlight' in plan && (
+                <p className="featured-plan-benefit">
+                  <QrCode aria-hidden="true" size={22} />
+                  {plan.highlight}
+                </p>
+              )}
               <ul className="waitlist-plan-features">
                 {plan.features.map((feature) => <li key={feature}>{feature}</li>)}
               </ul>
