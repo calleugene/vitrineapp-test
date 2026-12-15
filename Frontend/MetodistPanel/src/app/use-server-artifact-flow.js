@@ -19,7 +19,7 @@ function messageFor(error) {
   return 'Не удалось выполнить действие. Попробуйте ещё раз.';
 }
 
-export function useServerArtifactFlow({loadArtifacts, onNavigate, onArtifactAdded, contextEpoch}) {
+export function useServerArtifactFlow({loadArtifacts, onNavigate, onArtifactAdded}) {
   const creationStartedAt = useRef(null);
   const [artifact, setArtifact] = useState(null);
   const [screens, setScreens] = useState([]);
@@ -48,21 +48,18 @@ export function useServerArtifactFlow({loadArtifacts, onNavigate, onArtifactAdde
   }, [dirty]);
 
   const loadScreens = useCallback(async (artifactId) => {
-    const token = contextEpoch?.capture('artifact-screens');
     // Screen mutations also advance the artifact revision used by publication.
     const [response, latest] = await Promise.all([
       artifactsApi.listScreens(artifactId),
       artifactsApi.get(artifactId),
     ]);
-    if (token && !contextEpoch.matches(token)) return;
     setScreens((response?.screens || []).filter((screen) => !screen.is_system));
     setArtifact((current) => current?.id === artifactId ? latest.artifact : current);
-  }, [contextEpoch]);
+  }, []);
 
   const select = useCallback(async (artifactId, nextView = 'artifact-basic', navigateAfterLoad = true) => {
-    if (selecting.current) return false;
+    if (selecting.current) return;
     selectionVersion.current += 1;
-    const token = contextEpoch?.capture('artifact-select');
     selecting.current = true;
     setLoading(true); setError(''); setNotice(''); setSelectionError(null);
     try {
@@ -70,7 +67,6 @@ export function useServerArtifactFlow({loadArtifacts, onNavigate, onArtifactAdde
         artifactsApi.get(artifactId),
         artifactsApi.listScreens(artifactId),
       ]);
-      if (token && !contextEpoch.matches(token)) return false;
       setArtifact(item);
       setScreens((response?.screens || []).filter((screen) => !screen.is_system));
       setDraft({title: item.title || '', short_description: item.short_description || '', description: item.description || '', category: item.category || 'other'});
@@ -78,14 +74,14 @@ export function useServerArtifactFlow({loadArtifacts, onNavigate, onArtifactAdde
       if (navigateAfterLoad) onNavigate(nextView, {artifactId: item.id});
       return true;
     } catch (nextError) {
-      if (token && !contextEpoch.matches(token)) return false;
       setSelectionError(artifactId);
       setError(messageFor(nextError));
       return false;
     } finally {
-      if (!token || contextEpoch.matches(token)) {selecting.current = false; setLoading(false);}
+      selecting.current = false;
+      setLoading(false);
     }
-  }, [contextEpoch, onNavigate]);
+  }, [onNavigate]);
 
   const start = useCallback(() => {
     selectionVersion.current += 1;
@@ -179,13 +175,6 @@ export function useServerArtifactFlow({loadArtifacts, onNavigate, onArtifactAdde
   }, [artifact, screens, loadScreens]);
   const listActionBusy = useRef(false);
   const [listBusy, setListBusy] = useState(false);
-  useEffect(() => {
-    if (!contextEpoch) return;
-    selectionVersion.current += 1;
-    selecting.current = false; publishing.current = false; unpublishing.current = false; listActionBusy.current = false;
-    setArtifact(null); setScreens([]); setDraft(emptyDraft); setDirty(false); setPublication(null);
-    setLoading(false); setListBusy(false); setIsPublishing(false); setIsUnpublishing(false); setSelectionError(null); setError(''); setNotice('');
-  }, [contextEpoch]);
   const mutateArtifact = useCallback(async (action, artifactId, message) => {
     if (listActionBusy.current) return false;
     listActionBusy.current = true; setListBusy(true); setError(''); setNotice('');

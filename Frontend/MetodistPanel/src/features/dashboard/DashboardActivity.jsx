@@ -28,7 +28,7 @@ function BlockState({state, onRetry, empty, children}) {
   return children;
 }
 
-function ArtifactLine({artifactState, onOpen, busy}) {
+function ArtifactLine({artifactState, onOpen}) {
   if (artifactState.kind === 'none') return null;
   if (artifactState.kind === 'loading') {
     return <span className="dashboard-activity-artifact is-pending" aria-live="polite">Экспонат: проверяем…</span>;
@@ -44,7 +44,6 @@ function ArtifactLine({artifactState, onOpen, busy}) {
       <span className="dashboard-activity-artifact-label">Экспонат:</span>
       <span className="dashboard-activity-artifact-title" title={artifactState.title}>{artifactState.title}</span>
       <Button
-        disabled={busy}
         type="button"
         view="flat-secondary"
         size="s"
@@ -59,7 +58,7 @@ function ArtifactLine({artifactState, onOpen, busy}) {
   );
 }
 
-export function DashboardActivity({activities, state, onRetry, artifacts, artifactsLoading, artifactsError, onOpen, busy}) {
+export function DashboardActivity({activities, state, onRetry, artifacts, artifactsLoading, artifactsError, onOpen}) {
   const items = Array.isArray(activities) ? activities : [];
   return (
     <Card className="panel dashboard-activity-panel" view="filled">
@@ -67,7 +66,7 @@ export function DashboardActivity({activities, state, onRetry, artifacts, artifa
         <h3><Clock aria-hidden="true" />Недавняя активность</h3>
       </div>
       <BlockState state={state} onRetry={onRetry} empty={!items.length}>
-        <ul className="activity-feed dashboard-activity-feed" tabIndex={0} aria-label="Лента недавней активности">
+        <ul className="activity-feed dashboard-activity-feed" aria-label="Лента недавней активности">
           {items.map((activity, index) => {
             const artifactState = resolveActivityArtifact(activity, {artifacts, artifactsLoading, artifactsError});
             return (
@@ -75,7 +74,7 @@ export function DashboardActivity({activities, state, onRetry, artifacts, artifa
                 <div className="activity-feed-copy dashboard-activity-copy">
                   <strong className="dashboard-activity-title">{activity.title || '—'}</strong>
                   <span className="dashboard-activity-meta">{activity.meta || '—'}</span>
-                  <ArtifactLine artifactState={artifactState} onOpen={onOpen} busy={busy} />
+                  <ArtifactLine artifactState={artifactState} onOpen={onOpen} />
                 </div>
               </li>
             );

@@ -20,10 +20,8 @@
   min-width: 0;
 }
 
-/* Dashboard cards share a row and stretch to equal height; the dashboard
-   module owns its gap and its bounded, internally scrolling feeds. */
 .dashboard-grid,
-.dashboard-page .dashboard-grid { gap: var(--dashboard-gap, var(--vl-space-6)); align-items: stretch; }
+.dashboard-page .dashboard-grid,
 .two-column,
 .content-layout,
 .three-column,

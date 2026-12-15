@@ -1,11 +1,11 @@
 import {useMemo, useState} from 'react';
 import {dashboardApi} from '../../api';
-import {createDashboardResultApplier, createDashboardRetryHandler, createInitialDashboardData, createInitialDashboardStates} from './dashboard-state';
-import {mapDashboardActivities, mapDashboardAttendance, mapDashboardFeedbackItems, mapDashboardPopularRoutes, mapDashboardSummary} from './mappers';
+import {museumDataScope, readStoredSession} from '../../app/session-storage';
+import {createDashboardRetryHandler, createInitialDashboardData, createInitialDashboardStates, resolveDashboardResults} from './dashboard-state';
+import {mapDashboardActivities, mapDashboardFeedbackItems, mapDashboardPopularRoutes, mapDashboardSummary} from './mappers';
 
 const blockMaps = {
   summary: mapDashboardSummary,
-  attendance: mapDashboardAttendance,
   popularRoutes: (response) => mapDashboardPopularRoutes(response?.routes),
   recentActivity: (response) => mapDashboardActivities(response?.activities),
   feedbackItems: (response) => mapDashboardFeedbackItems(response?.items),
@@ -13,56 +13,41 @@ const blockMaps = {
 
 const blockRequests = {
   summary: () => dashboardApi.summary(),
-  attendance: () => dashboardApi.attendance('month'),
   popularRoutes: () => dashboardApi.popularRoutes(),
   recentActivity: () => dashboardApi.recentActivity(),
   feedbackItems: () => dashboardApi.feedback(),
 };
 
-export function useDashboardOverview({contextEpoch} = {}) {
-  const [dashboardData, setDashboardData] = useState(createInitialDashboardData);
-  const [dashboardStates, setDashboardStates] = useState(createInitialDashboardStates);
-  const epochIdentity = contextEpoch?.identity?.() || 'static';
-  const [renderedEpoch, setRenderedEpoch] = useState(epochIdentity);
-  // Never expose a previous context's data, not even for the render in which
-  // the switch is detected (render-phase setState alone is too late).
-  const staleEpoch = renderedEpoch !== epochIdentity;
+const emptyData = createInitialDashboardData();
+const loadingStates = createInitialDashboardStates();
 
-  if (staleEpoch) {
-    setRenderedEpoch(epochIdentity);
-    setDashboardData(createInitialDashboardData());
-    setDashboardStates(createInitialDashboardStates());
-  }
+export function useDashboardOverview(museumScope) {
+  const [snapshot, setSnapshot] = useState(null);
+  const loadBlock = useMemo(() => {
+    const updateBlock = (field) => (update) => {
+      if (museumDataScope(readStoredSession()) !== museumScope) return;
+      setSnapshot((current) => current?.scope === museumScope
+        ? {...current, [field]: update(current[field])}
+        : current);
+    };
+    return createDashboardRetryHandler({setData: updateBlock('data'), setStates: updateBlock('states')});
+  }, [museumScope]);
 
-  const isCurrent = useMemo(
-    () => (token) => contextEpoch ? contextEpoch.matches(token) : true,
-    [contextEpoch],
-  );
-  const applyDashboardResult = useMemo(
-    () => createDashboardResultApplier({setData: setDashboardData, setStates: setDashboardStates, isCurrent}),
-    [isCurrent],
-  );
-  const loadBlock = useMemo(
-    () => createDashboardRetryHandler({setData: setDashboardData, setStates: setDashboardStates, isCurrent}),
-    [isCurrent],
-  );
-
-  const applyBlockResult = (key, result, mapResponse, token) =>
-    applyDashboardResult(key, result, mapResponse ?? blockMaps[key], token);
-
-  const applyDashboardResults = (results, tokens = {}) => {
-    for (const [key, result] of Object.entries(results)) {
-      applyBlockResult(key, result, undefined, tokens[key]);
-    }
+  const applyDashboardResults = (scope, {summaryResult, popularRoutesResult, activityResult, feedbackResult}) => {
+    const results = {summary: summaryResult, popularRoutes: popularRoutesResult, recentActivity: activityResult, feedbackItems: feedbackResult};
+    const resolved = resolveDashboardResults(results, blockMaps);
+    setSnapshot((current) => ({
+      scope,
+      data: {...(current?.scope === scope ? current.data : emptyData), ...resolved.data},
+      states: resolved.states,
+    }));
   };
 
-  const retryDashboardBlock = (key, token) =>
-    loadBlock(key, blockRequests[key], blockMaps[key], () => token ?? contextEpoch?.capture?.(key));
-
+  const retryDashboardBlock = (key) => loadBlock(key, blockRequests[key], blockMaps[key]);
+  const current = snapshot?.scope === museumScope ? snapshot : null;
   return {
-    dashboardData: staleEpoch ? createInitialDashboardData() : dashboardData,
-    dashboardStates: staleEpoch ? createInitialDashboardStates() : dashboardStates,
-    applyDashboardResult: applyBlockResult,
+    dashboardData: current?.data ?? emptyData,
+    dashboardStates: current?.states ?? loadingStates,
     applyDashboardResults,
     retryDashboardBlock,
   };

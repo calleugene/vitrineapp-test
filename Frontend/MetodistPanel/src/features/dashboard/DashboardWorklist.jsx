@@ -32,7 +32,7 @@ function WorklistState({icon: IconComponent, tone = 'neutral', title, descriptio
   );
 }
 
-function WorklistItem({artifact, onOpen, busy}) {
+function WorklistItem({artifact, onOpen}) {
   const status = worklistStatus(artifact);
   const title = artifact?.title?.trim() || 'Без названия';
   const date = formatWorklistDate(artifact.updated_at, artifact.created_at);
@@ -51,7 +51,7 @@ function WorklistItem({artifact, onOpen, busy}) {
         </p>
       </div>
       <div className="dashboard-worklist-actions">
-        <Button disabled={busy} view="outlined" size="m" aria-label={`${label}: ${title}`} onClick={() => onOpen(artifact.id, isDraft ? 'artifact-content' : 'artifact-publish')}>
+        <Button view="outlined" size="m" aria-label={`${label}: ${title}`} onClick={() => onOpen(artifact.id, isDraft ? 'artifact-content' : 'artifact-publish')}>
           {label}
           <Icon data={ArrowRight} size={16} aria-hidden="true" />
         </Button>
@@ -60,7 +60,7 @@ function WorklistItem({artifact, onOpen, busy}) {
   );
 }
 
-function WorklistContent({artifacts, artifactsLoading, artifactsError, onRetry, onCreate, onOpen, onList, busy}) {
+function WorklistContent({artifacts, artifactsLoading, artifactsError, onRetry, onCreate, onOpen, onList}) {
   const items = selectWorklistArtifacts(artifacts);
   const emptyState = getWorklistEmptyState(artifacts);
 
@@ -104,13 +104,13 @@ function WorklistContent({artifacts, artifactsLoading, artifactsError, onRetry, 
   return (
     <ul className="dashboard-worklist-list" aria-label="Экспонаты, требующие внимания">
       {items.map((artifact) => (
-        <WorklistItem key={artifact.id} artifact={artifact} onOpen={onOpen} busy={busy} />
+        <WorklistItem key={artifact.id} artifact={artifact} onOpen={onOpen} />
       ))}
     </ul>
   );
 }
 
-export function DashboardWorklist({artifacts, artifactsLoading, artifactsError, onRetry, onCreate, onOpen, onList, busy, selectionError}) {
+export function DashboardWorklist({artifacts, artifactsLoading, artifactsError, onRetry, onCreate, onOpen, onList}) {
   return (
     <Card className="panel dashboard-worklist-panel" view="filled" aria-busy={Boolean(artifactsLoading)}>
       <div className="panel-header dashboard-worklist-header">
@@ -118,17 +118,12 @@ export function DashboardWorklist({artifacts, artifactsLoading, artifactsError, 
           <h3><Icon data={Pencil} size={18} aria-hidden="true" />Продолжить работу</h3>
           <p className="panel-subtitle">Последние черновики и опубликованные экспонаты с неопубликованными изменениями.</p>
         </div>
-        <div className="dashboard-worklist-actions">
-        <Button view="action" size="m" disabled={busy} onClick={onCreate}><Icon data={Plus} size={16} />Добавить экспонат</Button>
         <Button view="flat" size="m" onClick={onList}>
           Все экспонаты
           <Icon data={ArrowRight} size={16} aria-hidden="true" />
         </Button>
-        </div>
       </div>
-      {selectionError && <p role="alert" className="workbench-error">{selectionError}</p>}
       <WorklistContent
-        busy={busy}
         artifacts={artifacts}
         artifactsLoading={artifactsLoading}
         artifactsError={artifactsError}
