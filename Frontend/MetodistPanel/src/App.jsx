@@ -18,6 +18,7 @@ import {mergeRouteTableRows} from './app/route-draft-utils';
 import {useRouteDraft} from './app/use-route-draft';
 import {useSession} from './app/use-session';
 import {museumDataScope} from './app/session-storage';
+import {requestContextKey, useRequestEpoch} from './app/request-context';
 import {useViewRouting} from './app/use-view-routing';
 import {useStatsData} from './features/stats/use-stats-data';
 import {useMethodistMetrics} from './app/use-methodist-metrics';
@@ -71,6 +72,7 @@ function App() {
   };
 
   const museumScope = museumDataScope(session);
+  const contextEpoch = useRequestEpoch(requestContextKey({userId: currentUser?.id, museumId: currentUser?.museum_id, isAuthenticated}));
   const {
     loadConnectedData,
     museumProfile,
@@ -91,7 +93,7 @@ function App() {
     notificationItems,
     notificationUnreadCount,
   } = useDashboardData({
-    museumScope,
+    contextEpoch,
     selectedFeedbackId,
     setSelectedFeedbackId,
   });
@@ -104,6 +106,7 @@ function App() {
     artifactsError,
     loadArtifacts,
   } = useArtifactsData({
+    contextEpoch,
     session,
     isAuthenticated: isAuthenticated && currentUser?.status?.toUpperCase() !== 'DORMANT',
     onSessionRefresh: updateSession,
@@ -117,6 +120,7 @@ function App() {
   });
 
 	const serverArtifactFlow = useServerArtifactFlow({
+    contextEpoch,
     loadArtifacts,
     onNavigate: navigate,
     onArtifactAdded: (id, duration) => recordMetric('artifact', id, duration),

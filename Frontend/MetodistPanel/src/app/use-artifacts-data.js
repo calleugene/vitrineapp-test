@@ -1,9 +1,9 @@
-import {useEffect, useEffectEvent, useRef, useState} from 'react';
+import {useEffect, useEffectEvent, useState} from 'react';
 import {artifactsApi, authApi} from '../api';
 import {loadAllArtifacts} from './artifact-list-data';
-import {museumDataScope, readStoredSession} from './session-storage';
 
-const loadError = 'Не удалось загрузить экспонаты. Попробуйте ещё раз.';
+const initialState = () => ({artifacts: [], loading: false, error: ''});
+const emptyLoadingState = {artifacts: [], loading: true, error: ''};
 
 export function useArtifactsData({
   session,
@@ -11,67 +11,130 @@ export function useArtifactsData({
   onSessionRefresh,
   onUnauthorized,
   loadConnectedData,
+  contextEpoch,
 }) {
-  const [catalog, setCatalog] = useState(null);
-  const requestVersion = useRef(0);
-  const scope = museumDataScope(session);
-  const current = catalog?.scope === scope ? catalog : null;
-  const isMock = session?.isMock;
-
+  const [state, setState] = useState(initialState);
   const loadConnectedDataEvent = useEffectEvent(loadConnectedData);
   const onUnauthorizedEvent = useEffectEvent(onUnauthorized);
   const refreshUserEvent = useEffectEvent((user) => onSessionRefresh({...session, user}));
   const currentAccessToken = useEffectEvent(() => session?.accessToken);
+  const isMock = session?.isMock;
+  const userId = session?.user?.id;
+  const museumId = session?.user?.museum_id;
+  const epochIdentity = contextEpoch?.identity?.() || 'static';
+  const [renderedEpoch, setRenderedEpoch] = useState(epochIdentity);
+  const staleEpoch = renderedEpoch !== epochIdentity;
 
+  // Never show the previous museum's artifacts while a context switch renders.
+  if (staleEpoch) {
+    setRenderedEpoch(epochIdentity);
+    setState(emptyLoadingState);
+  }
+
+  const visibleState = staleEpoch ? emptyLoadingState : state;
+  const isCurrent = (token) => !contextEpoch || contextEpoch.matches(token);
+  const commit = (token, patch) => {
+    if (isCurrent(token)) setState((current) => ({...current, ...patch}));
+  };
+  const commitEvent = useEffectEvent(commit);
+  const isCurrentEvent = useEffectEvent(isCurrent);
+  const captureEvent = useEffectEvent((block) => contextEpoch?.capture?.(block));
+
+  // The reload handler is a regular callback, so it uses direct helpers;
+  // effect-event wrappers are reserved for the bootstrap effect below.
+  const commitReload = (token, patch) => {
+    if (isCurrent(token)) setState((current) => ({...current, ...patch}));
+  };
   const loadArtifacts = async () => {
-    if (!isAuthenticated || scope !== museumDataScope(readStoredSession())) return;
-    const version = ++requestVersion.current;
-    const canApply = () => version === requestVersion.current && scope === museumDataScope(readStoredSession());
-    setCatalog({scope, loading: true, error: '', items: current?.items ?? []});
+    // Bootstrap and reload share one block so a newer reload supersedes an
+    // older bootstrap response in the same request stream.
+    const token = contextEpoch?.capture?.('artifacts');
+    commitReload(token, {loading: true, error: ''});
     try {
       const response = await loadAllArtifacts(artifactsApi.list);
-      if (canApply()) setCatalog({scope, loading: false, error: '', items: response.artifacts ?? []});
+      commitReload(token, {artifacts: response?.artifacts ?? [], error: ''});
+      return response;
     } catch {
-      if (canApply()) setCatalog({scope, loading: false, error: loadError, items: []});
+      commitReload(token, {
+        artifacts: [],
+        error: 'Не удалось загрузить экспонаты. Проверьте, что ArtifactsService запущен на 8081 порту.',
+      });
+      return null;
+    } finally {
+      commitReload(token, {loading: false});
     }
   };
 
   useEffect(() => {
     const accessToken = currentAccessToken();
-    if (!isAuthenticated || !accessToken) return;
+    if (!isAuthenticated || !accessToken) {
+      return undefined;
+    }
 
-    const version = ++requestVersion.current;
-    let cancelled = false;
-    const isCurrent = () => !cancelled && scope === museumDataScope(readStoredSession());
-    const canApply = () => isCurrent() && version === requestVersion.current;
+    // Start dashboard loading here, but publish artifacts on their own response.
+    const connectedData = loadConnectedDataEvent();
+    Promise.resolve(connectedData).catch(() => {});
+    const token = captureEvent('artifacts');
+
     const bootstrap = async () => {
-      try {
-        const [artifactsResponse, profile] = await Promise.all([
-          loadAllArtifacts(artifactsApi.list),
-          isMock ? null : authApi.me(accessToken),
-          loadConnectedDataEvent(),
-        ]);
-        if (!isCurrent()) return;
-        if (profile) refreshUserEvent(profile.user);
-        if (canApply()) setCatalog({scope, loading: false, error: '', items: artifactsResponse.artifacts ?? []});
-      } catch (error) {
-        if (!isCurrent()) return;
-        if (!isMock && error.message === 'unauthorized') {
-          onUnauthorizedEvent();
-        } else if (canApply()) {
-          setCatalog({scope, loading: false, error: loadError, items: []});
+      if (isMock) {
+        try {
+          const artifactsResponse = await loadAllArtifacts(artifactsApi.list);
+          commitEvent(token, {artifacts: artifactsResponse?.artifacts ?? [], error: ''});
+        } catch {
+          commitEvent(token, {
+            artifacts: [],
+            error: 'Mock-пользователь вошёл без AuthService. ArtifactsService сейчас недоступен.',
+          });
+        } finally {
+          commitEvent(token, {loading: false});
         }
+        return;
+      }
+
+      try {
+        const [meResponse, artifactsResponse] = await Promise.all([
+          authApi.me(accessToken),
+          loadAllArtifacts(artifactsApi.list),
+        ]);
+        if (!isCurrentEvent(token)) return;
+        refreshUserEvent(meResponse.user);
+        commitEvent(token, {artifacts: artifactsResponse?.artifacts ?? [], error: ''});
+      } catch (error) {
+        if (!isCurrentEvent(token)) return;
+        if (error.message === 'unauthorized') {
+          onUnauthorizedEvent();
+          return;
+        }
+        commitEvent(token, {
+          artifacts: [],
+          error: 'Не удалось загрузить экспонаты. Проверьте, что AuthService и ArtifactsService доступны.',
+        });
+      } finally {
+        commitEvent(token, {loading: false});
       }
     };
 
-    void bootstrap();
-    return () => { cancelled = true; };
-  }, [isAuthenticated, scope, isMock]);
+    commitEvent(token, {loading: true, error: ''});
+    bootstrap();
+    return undefined;
+  }, [isAuthenticated, userId, museumId, isMock, epochIdentity]);
+
+  const setArtifacts = (value) => setState((current) => ({
+    ...current,
+    artifacts: typeof value === 'function' ? value(current.artifacts) : value,
+  }));
+  const setArtifactsError = (value) => setState((current) => ({
+    ...current,
+    error: typeof value === 'function' ? value(current.error) : value,
+  }));
 
   return {
-    artifacts: current?.items ?? [],
-    artifactsLoading: isAuthenticated && (current?.loading ?? true),
-    artifactsError: current?.error ?? '',
+    artifacts: visibleState.artifacts,
+    artifactsLoading: visibleState.loading,
+    artifactsError: visibleState.error,
     loadArtifacts,
+    setArtifacts,
+    setArtifactsError,
   };
 }

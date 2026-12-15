@@ -13,13 +13,16 @@ export function useMuseumProfile() {
   const [museumProfileError, setMuseumProfileError] = useState('');
   const [museumProfileLoadState, setMuseumProfileLoadState] = useState(INITIAL_MUSEUM_PROFILE_LOAD_STATE);
 
-  const loadMuseumProfile = async () => {
+  const loadMuseumProfile = async (isCurrent = () => true) => {
     setMuseumProfileLoadState((state) => getMuseumProfileLoadState(state, {type: 'start'}));
     try {
       const response = await museumApi.getProfile();
+      if (!isCurrent()) return false;
       applyMuseumProfile(mapMuseumProfileData(response.museum));
       setMuseumProfileLoadState((state) => getMuseumProfileLoadState(state, {type: 'success'}));
+      return true;
     } catch (error) {
+      if (!isCurrent()) return false;
       const message = error?.status === 401
         ? MUSEUM_ERRORS.loadUnauthorized
         : MUSEUM_ERRORS.load;
@@ -28,6 +31,7 @@ export function useMuseumProfile() {
         status: error?.status,
         message,
       }));
+      return false;
     }
   };
 

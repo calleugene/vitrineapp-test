@@ -15,7 +15,7 @@ function BlockState({state, onRetry, empty, emptyIcon: EmptyIcon = FileText, chi
   return children;
 }
 
-export function AttendanceChart({labels, values, tooltipLabel = 'Посещения'}) {
+export function AttendanceChart({labels, values, tooltipLabel = 'Посетители'}) {
   const canvasRef = useRef(null);
   const chartRef = useRef(null);
 
@@ -61,10 +61,7 @@ export function AttendanceChart({labels, values, tooltipLabel = 'Посещен�
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: {
-          duration: 700,
-          easing: 'easeOutQuart',
-        },
+        animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration: 700, easing: 'easeOutQuart'},
         plugins: {
           legend: {display: false},
           tooltip: {
@@ -126,10 +123,11 @@ export function AttendanceChart({labels, values, tooltipLabel = 'Посещен�
 
 export function DashboardView({
   setView, userName, museumScope, dashboardData, dashboardStates, retryDashboardBlock,
-  artifacts, artifactsLoading, artifactsError, onReloadArtifacts, onCreateArtifact,
+  artifacts, artifactsLoading, artifactsError, onReloadArtifacts, onCreateArtifact, artifactFlow,
 }) {
   const retry = (key) => () => retryDashboardBlock(key);
-  const openArtifact = (id, view = 'artifact-content') => setView(view, {artifactId: id});
+  const openArtifact = (id, view = 'artifact-content') => artifactFlow.select(id, view);
+  const busy = Boolean(artifactFlow.loading || artifactFlow.listBusy);
   return (
     <section className="page dashboard-page">
       <div className="dashboard-welcome">
@@ -143,26 +141,31 @@ export function DashboardView({
 
       {dashboardStates.summary.status === 'success' && dashboardData.summary.length > 0 ? <div className="stats-grid">
         {dashboardData.summary.map((item) => (
-          <Card key={item.title} className="stat-card" view="filled">
-            <div className="stat-value">{item.value}</div>
+          <Card key={item.key} className="stat-card" view="filled">
+            <div className="stat-period">{item.period}</div>
+            <div className={item.status === 'value' ? 'stat-value' : 'stat-status'}>{item.value}</div>
             <div className="stat-title">{item.title}</div>
-            <div className="stat-delta">{item.delta}</div>
+            {item.rangeLabel && <small className="stat-range">{item.rangeLabel}</small>}
+            {item.note && <small className="stat-detail" role="status">{item.note}</small>}
+            <small className="stat-detail">{item.detail}</small>
+            {item.delta && <div className="stat-delta"><strong>{item.delta}</strong><span>{item.deltaCaption}</span></div>}
+            {['unavailable', 'unknown'].includes(item.status) && <Button view="flat-secondary" size="s" onClick={retry('summary')}>Повторить</Button>}
           </Card>
         ))}
       </div> : <div className="stats-grid"><Card className="panel" view="filled"><BlockState state={dashboardStates.summary} onRetry={retry('summary')} empty={!dashboardData.summary.length} /></Card></div>}
 
       </div>
       <DashboardWorklist artifacts={artifacts} artifactsLoading={artifactsLoading} artifactsError={artifactsError}
-        onRetry={onReloadArtifacts} onCreate={onCreateArtifact} onOpen={openArtifact} onList={() => setView('artifacts')} />
+        onRetry={onReloadArtifacts} onCreate={onCreateArtifact} onOpen={openArtifact} onList={() => setView('artifacts')} busy={busy} selectionError={artifactFlow.selectionError ? artifactFlow.error : ''} />
       <div className="dashboard-grid">
         <DashboardAttendance key={museumScope} AttendanceChart={AttendanceChart} />
         <DashboardActivity activities={dashboardData.recentActivity} state={dashboardStates.recentActivity}
           onRetry={retry('recentActivity')} artifacts={artifacts} artifactsLoading={artifactsLoading} artifactsError={artifactsError}
-          onOpen={openArtifact} />
+          onOpen={openArtifact} busy={busy} />
 
         <Card className="panel" view="filled">
           <div className="panel-header">
-            <h3><RouteIcon aria-hidden="true" />Популярные маршруты</h3>
+            <h3><RouteIcon aria-hidden="true" />Популярные маршруты</h3><span>За всё время</span>
             {PRODUCT_CAPABILITIES.routes && <Button view="flat" size="m" onClick={() => setView('routes')}>Смотреть все</Button>}
           </div>
           {!PRODUCT_CAPABILITIES.routes ? <div className="widget-state"><span className="widget-state-icon"><Lock /></span><p>Скоро появится</p><small>Доступно в следующих обновлениях</small></div> : <BlockState state={dashboardStates.popularRoutes} onRetry={retry('popularRoutes')} empty={!dashboardData.popularRoutes.length}><div className="rank-list">

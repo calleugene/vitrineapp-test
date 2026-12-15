@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {FileText} from '@gravity-ui/icons';
 import {Button, Card, SegmentedRadioGroup} from '@gravity-ui/uikit';
 import {dashboardApi} from '../../api';
+import {formatRangeLabel} from './mappers';
 import './dashboard-attendance.css';
 import {
   ATTENDANCE_PERIODS,
@@ -41,7 +42,7 @@ export function DashboardAttendance({AttendanceChart}) {
         setState({status: 'error', period: nextPeriod, data: null});
         return;
       }
-      setState({status: 'success', period: nextPeriod, data: normalized});
+      setState({status: 'success', period: nextPeriod, data: {...normalized, rangeLabel: formatRangeLabel(response?.meta)}});
     } catch {
       if (requestRef.current !== requestId) return;
       setState({status: 'error', period: nextPeriod, data: null});
@@ -69,7 +70,7 @@ export function DashboardAttendance({AttendanceChart}) {
       <div className="panel-header dashboard-attendance-header">
         <div className="dashboard-attendance-heading">
           <h3>Статистика посещаемости</h3>
-          {data?.range?.label ? <span className="dashboard-attendance-range">Период: {data.range.label}</span> : null}
+          {data && <span className="dashboard-attendance-range">Период: {data.rangeLabel}</span>}
         </div>
         <SegmentedRadioGroup
           size="m"
@@ -105,10 +106,17 @@ export function DashboardAttendance({AttendanceChart}) {
       {current.status === 'success' && data.labels.length > 0 ? (
         <>
           <p className="chart-note dashboard-attendance-note">Уникальные браузеры {period === 'year' ? 'по месяцам' : 'по дням'}</p>
+          <p className="stat-detail">Сумма значений по дням может превышать число уникальных браузерных посетителей за период.</p>
           {data.status === 'zero' && <p role="status">{getAttendanceZeroMessage(period)}</p>}
           <div className="chart dashboard-attendance-chart">
             <AttendanceChart labels={data.labels} values={data.values} tooltipLabel="Уникальные браузеры" />
           </div>
+          <details className="chart-table-shell">
+            <summary>Таблица «Дата / Посетители»</summary>
+            <table className="chart-data-table"><thead><tr><th scope="col">Дата</th><th scope="col">Посетители</th></tr></thead>
+              <tbody>{data.labels.map((label, index) => <tr key={`${label}-${index}`}><th scope="row">{label}</th><td>{data.values[index]}</td></tr>)}</tbody>
+            </table>
+          </details>
         </>
       ) : null}
     </Card>

@@ -62,7 +62,7 @@ export function ViewContent({
     return <DashboardView setView={setView} userName={currentUser?.full_name} museumScope={museumScope}
       dashboardData={dashboardData} dashboardStates={dashboardStates} retryDashboardBlock={retryDashboardBlock}
       artifacts={artifacts} artifactsLoading={artifactsLoading} artifactsError={artifactsError}
-      onReloadArtifacts={onReloadArtifacts} onCreateArtifact={serverArtifactFlow.start} />;
+      onReloadArtifacts={onReloadArtifacts} onCreateArtifact={serverArtifactFlow.start} artifactFlow={serverArtifactFlow} />;
   }
 
   if (view === 'museum') {

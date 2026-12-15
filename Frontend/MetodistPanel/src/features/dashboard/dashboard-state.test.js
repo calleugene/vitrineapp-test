@@ -5,19 +5,19 @@ import {mapDashboardActivities, mapDashboardAttendance, mapDashboardFeedbackItem
 
 test('dashboard starts empty and pending, with no demo values', () => {
   assert.deepEqual(createInitialDashboardData(), {
-    summary: [], popularRoutes: [], recentActivity: [], feedbackItems: [],
+    summary: [], attendance: {labels: [], values: [], note: ''}, popularRoutes: [], recentActivity: [], feedbackItems: [],
   });
   assert.deepEqual(createInitialDashboardStates(), {
-    summary: {status: 'loading'}, popularRoutes: {status: 'loading'}, recentActivity: {status: 'loading'}, feedbackItems: {status: 'loading'},
+    summary: {status: 'loading'}, attendance: {status: 'loading'}, popularRoutes: {status: 'loading'}, recentActivity: {status: 'loading'}, feedbackItems: {status: 'loading'},
   });
 });
 
-test('summary preserves real zero and marks missing numeric fields', () => {
+test('summary distinguishes zero, null and fields the source did not send', () => {
   const [visitors, averageTime, progress, rating] = mapDashboardSummary({visitors_per_month: 0, avg_route_duration_minutes: null});
   assert.equal(visitors.value, '0');
-  assert.equal(averageTime.value, '—');
-  assert.equal(progress.value, '—');
-  assert.equal(rating.value, '—');
+  assert.equal(averageTime.value, 'Пока нет данных');
+  assert.equal(progress.value, 'Источник не передал показатель');
+  assert.equal(rating.value, 'Источник не передал показатель');
 });
 
 test('successful empty lists remain empty instead of becoming demo content', () => {
@@ -27,7 +27,7 @@ test('successful empty lists remain empty instead of becoming demo content', () 
 });
 
 test('attendance distinguishes missing arrays, empty arrays, and malformed values', () => {
-  assert.deepEqual(mapDashboardAttendance({}), {labels: [], values: [], note: 'Нет данных за выбранный период.'});
+  assert.deepEqual(mapDashboardAttendance({}), {labels: [], values: [], note: 'Нет данных за выбранный период.', rangeLabel: 'Период не уточнён источником'});
   assert.deepEqual(mapDashboardAttendance({labels: [], values: []}).values, []);
   assert.throws(() => mapDashboardAttendance({labels: ['Пн'], values: [undefined]}), /Некорректный ответ/);
 });
@@ -61,8 +61,9 @@ test('initial failed requests become errors while neighboring fulfilled blocks s
   assert.deepEqual(dashboardResultStatus({status: 'rejected'}, mapDashboardSummary), {status: 'error'});
 });
 
-test('missing summary is empty while zero is a real measurement', () => {
-  assert.deepEqual(mapDashboardSummary({}), []);
+test('missing summary still reports four unavailable cards while zero is a real measurement', () => {
+  assert.equal(mapDashboardSummary({}).length, 4);
+  assert.ok(mapDashboardSummary({}).every((card) => card.status === 'unknown'));
   assert.equal(mapDashboardSummary({visitors_per_month: 0})[0].value, '0');
 });
 
