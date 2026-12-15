@@ -13,7 +13,7 @@ function duration(value) {
     [seconds % 60, 'с'],
   ];
   return parts.filter(([amount]) => amount > 0)
-    .map(([amount, unit]) => `${number.format(amount)} ${unit}`).join(' ') || '0 с';
+    .map(([amount, unit]) => `${number.format(amount)}\u00a0${unit}`).join(' ') || '0\u00a0с';
 }
 
 const sections = [

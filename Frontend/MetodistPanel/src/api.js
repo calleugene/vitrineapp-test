@@ -298,6 +298,7 @@ export const artifactsApi = {
   reorderScreens: (artifactId, items) => request(ARTIFACTS_API_URL, `${API_PREFIX}/artifacts/${artifactId}/screens/reorder`, {...jsonOptions('PUT', {items}), headers: museumHeaders()}),
   duplicateScreen: (artifactId, screenId) => request(ARTIFACTS_API_URL, `${API_PREFIX}/artifacts/${artifactId}/screens/${screenId}/duplicate`, {method: 'POST', headers: museumHeaders()}),
   publish: (artifactId, expectedDraftRevision) => request(ARTIFACTS_API_URL, `${API_PREFIX}/artifacts/${artifactId}/publish`, {...jsonOptions('POST', {expected_draft_revision: expectedDraftRevision}), headers: museumHeaders()}),
+  unpublish: (artifactId) => request(ARTIFACTS_API_URL, `${API_PREFIX}/artifacts/${artifactId}/unpublish`, {method: 'POST', headers: museumHeaders()}),
   getEmbedOpens: (artifactId) => request(ARTIFACTS_API_URL, `${API_PREFIX}/artifacts/${artifactId}/embed-opens`, {headers: museumHeaders()}),
   getQRCode: async (artifactId) => {
     let response;
@@ -396,21 +397,35 @@ export const notificationApi = {
     }),
 };
 
+function visitorsPeriodQuery(periodOrRange = 'month') {
+  if (periodOrRange && typeof periodOrRange === 'object' && !Array.isArray(periodOrRange)) {
+    const {from = '', to = '', timezone = 'UTC'} = periodOrRange;
+    if (from && to) {
+      return {from, to, timezone};
+    }
+    if (periodOrRange.period) {
+      return {period: periodOrRange.period};
+    }
+  }
+  return {period: periodOrRange || 'month'};
+}
+
 export const analyticsApi = {
   recordMethodistMetric: (sample) =>
     request(ANALYTICS_API_URL, `${API_PREFIX}/analytics/methodist-metrics`, {
       ...jsonOptions('POST', sample, sessionAuthHeaders()), keepalive: true,
     }),
   visitorsSummary: (period = 'month') =>
-    request(ANALYTICS_API_URL, `${API_PREFIX}/visitors/summary`, {query: {period}, headers: sessionAuthHeaders()}),
+    request(ANALYTICS_API_URL, `${API_PREFIX}/visitors/summary`, {query: visitorsPeriodQuery(period), headers: sessionAuthHeaders()}),
   visitorsDynamics: (period = 'month', series = 'visitors') =>
     request(ANALYTICS_API_URL, `${API_PREFIX}/visitors/dynamics`, {
-      query: {period, series}, headers: sessionAuthHeaders(),
+      query: {...visitorsPeriodQuery(period), series}, headers: sessionAuthHeaders(),
     }),
-  visitorsSources: (period = 'month') => request(ANALYTICS_API_URL, `${API_PREFIX}/visitors/sources`, {query: {period}, headers: sessionAuthHeaders()}),
-  visitorsList: ({page = 1, limit = 10, sortBy = '', sortDir = '', routeId = '', period = 'month'} = {}) =>
+  visitorsSources: (period = 'month') => request(ANALYTICS_API_URL, `${API_PREFIX}/visitors/sources`, {query: visitorsPeriodQuery(period), headers: sessionAuthHeaders()}),
+  visitorsList: ({page = 1, limit = 10, sortBy = '', sortDir = '', routeId = '', period = 'month', from = '', to = '', timezone = ''} = {}) =>
     request(ANALYTICS_API_URL, `${API_PREFIX}/visitors/list`, {
-      query: {page, limit, period, sort_by: sortBy, sort_dir: sortDir, route_id: routeId}, headers: sessionAuthHeaders(),
+      query: {page, limit, ...visitorsPeriodQuery(from && to ? {from, to, timezone: timezone || 'UTC'} : period), sort_by: sortBy, sort_dir: sortDir, route_id: routeId},
+      headers: sessionAuthHeaders(),
     }),
   statsSummary: (tab, period = 'month') =>
     request(ANALYTICS_API_URL, `${API_PREFIX}/stats/${encodeURIComponent(tab)}/summary`, {query: {period}, headers: sessionAuthHeaders()}),

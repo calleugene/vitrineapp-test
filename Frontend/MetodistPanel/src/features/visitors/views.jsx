@@ -1,11 +1,12 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useId, useMemo, useRef, useState} from 'react';
 import Chart from 'chart.js/auto';
 import {ArrowDownToLine, ArrowUpArrowDown, Person, Persons, Stopwatch} from '@gravity-ui/icons';
-import {Button, Card, SegmentedRadioGroup, Select} from '@gravity-ui/uikit';
+import {Button, Card, SegmentedRadioGroup, Select, TextInput} from '@gravity-ui/uikit';
 import {analyticsApi} from '../../api';
 import {VISITOR_TABLE_COLUMNS} from './demo-data';
 import {formatDateTimeLabel} from '../../app/date';
 import {InlineTabs} from '../../components/ui';
+import {buildVisitorsDateRange, formatVisitorsPeriodLabel, isSameVisitorsPeriod} from './utils';
 
 function VisitorsSourcesChart({items}) {
   const canvasRef = useRef(null);
@@ -65,8 +66,32 @@ function DonutCenter({value, label}) {
   );
 }
 
+function periodRequestParams(appliedPeriod) {
+  if (!appliedPeriod) {
+    return {period: 'month'};
+  }
+  if (appliedPeriod.mode === 'custom') {
+    return {from: appliedPeriod.range.from, to: appliedPeriod.range.to, timezone: appliedPeriod.range.timezone};
+  }
+  return {period: appliedPeriod.preset};
+}
+
+function periodRequestKey(appliedPeriod) {
+  if (!appliedPeriod) {
+    return 'preset:month';
+  }
+  if (appliedPeriod.mode === 'custom') {
+    return `custom:${appliedPeriod.range.from}:${appliedPeriod.range.to}:${appliedPeriod.range.timezone}`;
+  }
+  return `preset:${appliedPeriod.preset}`;
+}
+
 export function VisitorsView({AttendanceChart}) {
-  const [period, setPeriod] = useState('month');
+  const [appliedPeriod, setAppliedPeriod] = useState({mode: 'preset', preset: 'month'});
+  const [draftCustomRange, setDraftCustomRange] = useState({fromDate: '', toDate: ''});
+  const [customRangeError, setCustomRangeError] = useState('');
+  const [isCustomRangeOpen, setIsCustomRangeOpen] = useState(false);
+  const rangeId = useId();
   const [series, setSeries] = useState('visitors');
   const [sortColumn, setSortColumn] = useState('name');
   const [sortDirection, setSortDirection] = useState('asc');
@@ -75,22 +100,25 @@ export function VisitorsView({AttendanceChart}) {
   const [visitorsData, setVisitorsData] = useState({labels: [], visitors: [], newVisitors: []});
   const [visitorSources, setVisitorSources] = useState([]);
   const [visitorRows, setVisitorRows] = useState([]);
-  const [loadState, setLoadState] = useState({key: '', errors: [], total: 0, meta: null});
+  const [loadState, setLoadState] = useState({key: '', errors: [], listFailed: false, total: 0, meta: null});
   const [retry, setRetry] = useState(0);
   const itemsPerPage = 10;
-  const requestKey = `${period}:${sortColumn}:${sortDirection}:${currentPage}:${retry}`;
+  const requestPeriodKey = periodRequestKey(appliedPeriod);
+  const requestKey = `${requestPeriodKey}:${sortColumn}:${sortDirection}:${currentPage}:${retry}`;
   const loading = loadState.key !== requestKey;
 
   useEffect(() => {
     let cancelled = false;
+    const requestVersion = requestKey;
+    const activeRequestPeriod = periodRequestParams(appliedPeriod);
 
     const loadVisitors = async () => {
       const [summaryResult, visitorsDynamicsResult, newVisitorsDynamicsResult, sourcesResult, listResult] = await Promise.allSettled([
-        analyticsApi.visitorsSummary(period),
-        analyticsApi.visitorsDynamics(period, 'visitors'),
-        analyticsApi.visitorsDynamics(period, 'newVisitors'),
-        analyticsApi.visitorsSources(period),
-        analyticsApi.visitorsList({period, page: currentPage, limit: itemsPerPage, sortBy: sortColumn, sortDir: sortDirection}),
+        analyticsApi.visitorsSummary(activeRequestPeriod),
+        analyticsApi.visitorsDynamics(activeRequestPeriod, 'visitors'),
+        analyticsApi.visitorsDynamics(activeRequestPeriod, 'newVisitors'),
+        analyticsApi.visitorsSources(activeRequestPeriod),
+        analyticsApi.visitorsList({...activeRequestPeriod, page: currentPage, limit: itemsPerPage, sortBy: sortColumn, sortDir: sortDirection}),
       ]);
 
       if (cancelled) {
@@ -98,7 +126,13 @@ export function VisitorsView({AttendanceChart}) {
       }
 
       const results = [summaryResult, visitorsDynamicsResult, newVisitorsDynamicsResult, sourcesResult, listResult];
-      setLoadState({key: requestKey, errors: results.flatMap((result, index) => result.status === 'rejected' ? [['Метрики', 'Посещаемость', 'Новые посетители', 'Источники', 'Список посетителей'][index]] : []), total: listResult.status === 'fulfilled' ? listResult.value.total : 0, meta: summaryResult.status === 'fulfilled' ? summaryResult.value.meta : null});
+      setLoadState({
+        key: requestVersion,
+        errors: results.flatMap((result, index) => result.status === 'rejected' ? [['Метрики', 'Посещаемость', 'Новые посетители', 'Источники', 'Список посетителей'][index]] : []),
+        listFailed: listResult.status === 'rejected',
+        total: listResult.status === 'fulfilled' ? listResult.value.total : 0,
+        meta: summaryResult.status === 'fulfilled' ? summaryResult.value.meta : null,
+      });
       setSummaryCards([]);
       setVisitorsData({labels: [], visitors: [], newVisitors: []});
       setVisitorSources([]);
@@ -147,7 +181,7 @@ export function VisitorsView({AttendanceChart}) {
     return () => {
       cancelled = true;
     };
-  }, [period, sortColumn, sortDirection, currentPage, requestKey]);
+  }, [appliedPeriod, sortColumn, sortDirection, currentPage, requestKey]);
 
   const sortedVisitors = loading ? [] : visitorRows;
   const total = loading ? 0 : loadState.total;
@@ -162,7 +196,8 @@ export function VisitorsView({AttendanceChart}) {
     const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], {type: 'text/csv;charset=utf-8'}));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `vitrina-visitors-${period}.csv`;
+    const periodLabel = appliedPeriod.mode === 'custom' ? `${appliedPeriod.range.fromDate}_${appliedPeriod.range.toDate}` : appliedPeriod.preset;
+    link.download = `vitrina-visitors-${periodLabel}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -194,6 +229,35 @@ export function VisitorsView({AttendanceChart}) {
     setSortDirection('asc');
   };
 
+  const applyPresetPeriod = (value) => {
+    const nextPeriod = {mode: 'preset', preset: value};
+    if (isSameVisitorsPeriod(nextPeriod, appliedPeriod)) {
+      return;
+    }
+    setCustomRangeError('');
+    setAppliedPeriod(nextPeriod);
+    setCurrentPage(1);
+  };
+
+  const applyCustomRange = () => {
+    const {range, error} = buildVisitorsDateRange(draftCustomRange);
+    if (error) {
+      setCustomRangeError(error);
+      return;
+    }
+    const nextPeriod = {mode: 'custom', range};
+    setCustomRangeError('');
+    if (isSameVisitorsPeriod(nextPeriod, appliedPeriod)) {
+      return;
+    }
+    setAppliedPeriod(nextPeriod);
+    setCurrentPage(1);
+  };
+
+  const periodLabel = appliedPeriod.mode !== 'custom' && loadState.meta
+    ? `${loadState.meta.from} — ${loadState.meta.to} (${loadState.meta.timezone || 'UTC'})`
+    : formatVisitorsPeriodLabel(appliedPeriod);
+
   return (
     <section className="page">
       <div className="page-heading">
@@ -205,17 +269,40 @@ export function VisitorsView({AttendanceChart}) {
 
       <div className="visitors-toolbar">
         <div className="visitors-filters">
-          <Button view="outlined" size="l" disabled>Календарный период · UTC</Button>
+          <Button view={isCustomRangeOpen || appliedPeriod.mode === 'custom' ? 'normal' : 'outlined'} size="l" aria-expanded={isCustomRangeOpen} aria-controls={isCustomRangeOpen ? rangeId : undefined} onClick={() => setIsCustomRangeOpen((value) => !value)}>Выбрать даты</Button>
           <Select disabled size="l" value={['all-routes']} options={[{value: 'all-routes', content: 'Все маршруты'}]} />
           <Select disabled size="l" value={['all-teams']} options={[{value: 'all-teams', content: 'Все команды'}]} />
           <Button disabled view="outlined" size="l">Фильтры</Button>
         </div>
 
-        <InlineTabs compact className="section-tabs-inline" value={period} items={[{id: 'day', title: 'День'}, {id: 'week', title: 'Неделя'}, {id: 'month', title: 'Месяц'}, {id: 'year', title: 'Год'}]} onChange={(value) => { setPeriod(value); setCurrentPage(1); }} />
+        <InlineTabs compact className="section-tabs-inline" value={appliedPeriod.mode === 'preset' ? appliedPeriod.preset : ''} items={[{id: 'day', title: 'День'}, {id: 'week', title: 'Неделя'}, {id: 'month', title: 'Месяц'}, {id: 'year', title: 'Год'}]} onChange={applyPresetPeriod} />
       </div>
 
+      {isCustomRangeOpen ? (
+        <Card id={rangeId} className="panel visitors-custom-range" view="filled">
+          <div className="panel-header">
+            <div>
+              <h3>Произвольный период</h3>
+              <p className="chart-note">Даты включительно, часовой пояс UTC.</p>
+            </div>
+          </div>
+          <div className="visitors-filters" style={{alignItems: 'flex-end', flexWrap: 'wrap'}}>
+            <label className="field" style={{minWidth: 180}}>
+              <span className="field-label">Дата начала</span>
+              <TextInput size="l" type="date" value={draftCustomRange.fromDate} onUpdate={(value) => setDraftCustomRange((prev) => ({...prev, fromDate: value}))} />
+            </label>
+            <label className="field" style={{minWidth: 180}}>
+              <span className="field-label">Дата окончания</span>
+              <TextInput size="l" type="date" value={draftCustomRange.toDate} onUpdate={(value) => setDraftCustomRange((prev) => ({...prev, toDate: value}))} />
+            </label>
+            <Button view="action" size="l" onClick={applyCustomRange}>Применить</Button>
+          </div>
+          {customRangeError ? <p role="alert" className="chart-note">{customRangeError}</p> : null}
+        </Card>
+      ) : null}
+
       {loading ? <p role="status">Загружаем аналитику…</p> : loadState.errors.length ? <div role="alert"><p>Не удалось загрузить: {loadState.errors.join(', ')}.</p><Button onClick={() => setRetry((value) => value + 1)}>Повторить</Button></div> : null}
-      {!loading && loadState.meta ? <p>Период: {loadState.meta.from} — {loadState.meta.to} ({loadState.meta.timezone}). Фильтры по маршрутам и командам пока недоступны.</p> : null}
+      {!loading && <p>Период: {periodLabel}. Фильтры по маршрутам и командам пока недоступны.</p>}
       <div className="stats-grid">
         {(loading ? [] : summaryCards).map((item) => {
           const StatIcon = item.icon;
@@ -263,7 +350,9 @@ export function VisitorsView({AttendanceChart}) {
           <Button view="outlined" size="m" className="visitors-export-button" disabled={loading || !visibleVisitors.length} onClick={exportVisitorsCsv}><ArrowDownToLine />CSV текущей страницы</Button>
         </div>
         {sortedVisitors.length === 0 ? (
-          <div className="visitors-empty-state"><strong>За выбранный период список пуст или недоступен.</strong></div>
+          <div className="visitors-empty-state">
+            <strong>{loading ? 'Загружаем список посетителей…' : loadState.listFailed ? 'Не удалось загрузить список посетителей.' : 'За выбранный период посетителей не найдено.'}</strong>
+          </div>
         ) : (
           <>
             <div className="table-shell visitors-table-shell">

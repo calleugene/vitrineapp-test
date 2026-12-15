@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {artifactsApi} from '../api';
 import {artifactReadiness} from '../features/artifacts/artifact-publication.js';
+import {applyUnpublishSuccess, canUnpublishArtifact, shouldApplyArtifactResult} from '../features/artifacts/artifact-unpublish.js';
 
 const emptyDraft = {title: '', short_description: '', description: '', category: 'other'};
 const payloadFor = (body, imageURL = '', extra = {}) => JSON.stringify({version: 1, content: {...extra, body, image_url: imageURL}, body, image_url: imageURL});
@@ -30,7 +31,10 @@ export function useServerArtifactFlow({loadArtifacts, onNavigate, onArtifactAdde
   const [publication, setPublication] = useState(null);
   const publishing = useRef(false);
   const [isPublishing, setIsPublishing] = useState(false);
+  const unpublishing = useRef(false);
+  const [isUnpublishing, setIsUnpublishing] = useState(false);
   const selecting = useRef(false);
+  const selectionVersion = useRef(0);
   const [selectionError, setSelectionError] = useState(null);
 
   useEffect(() => {
@@ -55,6 +59,7 @@ export function useServerArtifactFlow({loadArtifacts, onNavigate, onArtifactAdde
 
   const select = useCallback(async (artifactId, nextView = 'artifact-basic', navigateAfterLoad = true) => {
     if (selecting.current) return;
+    selectionVersion.current += 1;
     selecting.current = true;
     setLoading(true); setError(''); setNotice(''); setSelectionError(null);
     try {
@@ -79,6 +84,7 @@ export function useServerArtifactFlow({loadArtifacts, onNavigate, onArtifactAdde
   }, [onNavigate]);
 
   const start = useCallback(() => {
+    selectionVersion.current += 1;
     creationStartedAt.current = performance.now();
 		setArtifact(null); setScreens([]); setDraft(emptyDraft); setDirty(false); setPublication(null); setError(''); setNotice(''); onNavigate('artifact-basic', {artifactId: null});
   }, [onNavigate]);
@@ -181,7 +187,7 @@ export function useServerArtifactFlow({loadArtifacts, onNavigate, onArtifactAdde
   const restoreArtifact = useCallback((id) => mutateArtifact(artifactsApi.restore, id, 'Экспонат восстановлен в черновики.'), [mutateArtifact]);
   const deleteArtifact = useCallback((id) => mutateArtifact(artifactsApi.remove, id, 'Экспонат удалён.'), [mutateArtifact]);
   const publish = useCallback(async () => {
-    if (loading || publishing.current || !artifactReadiness({artifact, draft, screens, dirty}).canPublish) return;
+    if (loading || selecting.current || publishing.current || unpublishing.current || !artifactReadiness({artifact, draft, screens, dirty}).canPublish) return;
     publishing.current = true;
     setIsPublishing(true);
     setError('');
@@ -212,5 +218,37 @@ export function useServerArtifactFlow({loadArtifacts, onNavigate, onArtifactAdde
     }
   }, [artifact, dirty, draft, loading, loadArtifacts, onNavigate, screens, select]);
 
-	return useMemo(() => ({artifact, screens, draft, dirty, loading: loading || isPublishing, isPublishing, selectionError, error, notice, publication, select, start, change, save, saveAndGo, uploadCover, addTextScreen, updateScreen, uploadScreenImage, removeScreen, duplicateScreen, reorder, duplicateArtifact, archiveArtifact, restoreArtifact, deleteArtifact, listBusy, publish, setError}), [artifact, screens, draft, dirty, loading, isPublishing, selectionError, error, notice, publication, select, start, change, save, saveAndGo, uploadCover, addTextScreen, updateScreen, uploadScreenImage, removeScreen, duplicateScreen, reorder, duplicateArtifact, archiveArtifact, restoreArtifact, deleteArtifact, listBusy, publish]);
+  const unpublish = useCallback(async () => {
+    if (loading || selecting.current || publishing.current || unpublishing.current || !canUnpublishArtifact(artifact)) return false;
+    const artifactId = artifact.id;
+    const version = selectionVersion.current;
+    const isCurrent = () => selectionVersion.current === version;
+    unpublishing.current = true;
+    setIsUnpublishing(true);
+    setError('');
+    setNotice('');
+    try {
+      await artifactsApi.unpublish(artifactId);
+      if (!isCurrent()) return true;
+      setPublication((previous) => previous?.artifact_id === artifactId ? null : previous);
+      setArtifact((previous) => shouldApplyArtifactResult(artifactId, previous?.id) ? applyUnpublishSuccess(previous) : previous);
+      try {
+        const {artifact: latest} = await artifactsApi.get(artifactId);
+        if (latest?.id !== artifactId) throw new Error('artifact_refresh_mismatch');
+        if (isCurrent()) setArtifact((previous) => shouldApplyArtifactResult(artifactId, previous?.id) ? latest : previous);
+      } catch {
+        if (isCurrent()) setError('Публикация снята, но не удалось обновить данные экспоната. Обновите страницу позже.');
+      }
+      if (isCurrent()) void loadArtifacts();
+      return true;
+    } catch (nextError) {
+      if (isCurrent()) setError(messageFor(nextError));
+      return false;
+    } finally {
+      unpublishing.current = false;
+      setIsUnpublishing(false);
+    }
+  }, [artifact, loading, loadArtifacts]);
+
+	return useMemo(() => ({artifact, screens, draft, dirty, loading: loading || isPublishing || isUnpublishing, isPublishing, isUnpublishing, selectionError, error, notice, publication, select, start, change, save, saveAndGo, uploadCover, addTextScreen, updateScreen, uploadScreenImage, removeScreen, duplicateScreen, reorder, duplicateArtifact, archiveArtifact, restoreArtifact, deleteArtifact, listBusy, publish, unpublish, setError}), [artifact, screens, draft, dirty, loading, isPublishing, isUnpublishing, selectionError, error, notice, publication, select, start, change, save, saveAndGo, uploadCover, addTextScreen, updateScreen, uploadScreenImage, removeScreen, duplicateScreen, reorder, duplicateArtifact, archiveArtifact, restoreArtifact, deleteArtifact, listBusy, publish, unpublish]);
 }
