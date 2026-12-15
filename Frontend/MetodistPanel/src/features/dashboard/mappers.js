@@ -31,6 +31,8 @@ export function mapDashboardPopularRoutes(routes) {
 export function mapDashboardActivities(items) {
   if (!Array.isArray(items)) return [];
   return items.map((item) => ({
+    id: item.id ?? null,
+    artifact_id: item.artifact_id ?? null,
     title: item.title || '—',
     meta: item.created_at ? formatDateTimeLabel(item.created_at) : '—',
   }));

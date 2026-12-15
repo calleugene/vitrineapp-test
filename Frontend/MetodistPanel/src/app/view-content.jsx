@@ -11,6 +11,7 @@ import {VisitorsView} from '../features/visitors/views';
 export function ViewContent({
   view,
   currentUser,
+  museumScope,
   dashboardData,
   dashboardStates,
   retryDashboardBlock,
@@ -58,7 +59,10 @@ export function ViewContent({
   artifactId,
 }) {
   if (view === 'dashboard') {
-    return <DashboardView setView={setView} userName={currentUser?.full_name} dashboardData={dashboardData} dashboardStates={dashboardStates} retryDashboardBlock={retryDashboardBlock} />;
+    return <DashboardView setView={setView} userName={currentUser?.full_name} museumScope={museumScope}
+      dashboardData={dashboardData} dashboardStates={dashboardStates} retryDashboardBlock={retryDashboardBlock}
+      artifacts={artifacts} artifactsLoading={artifactsLoading} artifactsError={artifactsError}
+      onReloadArtifacts={onReloadArtifacts} onCreateArtifact={serverArtifactFlow.start} />;
   }
 
   if (view === 'museum') {

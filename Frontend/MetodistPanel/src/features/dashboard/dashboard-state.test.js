@@ -5,10 +5,10 @@ import {mapDashboardActivities, mapDashboardAttendance, mapDashboardFeedbackItem
 
 test('dashboard starts empty and pending, with no demo values', () => {
   assert.deepEqual(createInitialDashboardData(), {
-    summary: [], attendance: {labels: [], values: [], note: ''}, popularRoutes: [], recentActivity: [], feedbackItems: [],
+    summary: [], popularRoutes: [], recentActivity: [], feedbackItems: [],
   });
   assert.deepEqual(createInitialDashboardStates(), {
-    summary: {status: 'loading'}, attendance: {status: 'loading'}, popularRoutes: {status: 'loading'}, recentActivity: {status: 'loading'}, feedbackItems: {status: 'loading'},
+    summary: {status: 'loading'}, popularRoutes: {status: 'loading'}, recentActivity: {status: 'loading'}, feedbackItems: {status: 'loading'},
   });
 });
 

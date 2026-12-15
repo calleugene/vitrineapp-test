@@ -1,9 +1,12 @@
 import React, {useEffect, useRef} from 'react';
 import Chart from 'chart.js/auto';
 import museumHero from '../../assets/museum-hero.webp';
-import {ArrowRight, FileText, Lock, ChartColumn, Clock, Comment, Route as RouteIcon, CircleInfo} from '@gravity-ui/icons';
+import {ArrowRight, FileText, Lock, Comment, Route as RouteIcon} from '@gravity-ui/icons';
 import {PRODUCT_CAPABILITIES} from '../../app/capabilities';
 import {Button, Card} from '@gravity-ui/uikit';
+import {DashboardActivity} from './DashboardActivity.jsx';
+import {DashboardAttendance} from './DashboardAttendance.jsx';
+import {DashboardWorklist} from './DashboardWorklist.jsx';
 
 function BlockState({state, onRetry, empty, emptyIcon: EmptyIcon = FileText, children}) {
   if (state.status === 'loading') return <div className="widget-skeleton" role="status" aria-label="Загружаем данные"><i /><i /><i /></div>;
@@ -121,8 +124,12 @@ export function AttendanceChart({labels, values, tooltipLabel = 'Посещен�
   );
 }
 
-export function DashboardView({setView, userName, dashboardData, dashboardStates, retryDashboardBlock}) {
+export function DashboardView({
+  setView, userName, museumScope, dashboardData, dashboardStates, retryDashboardBlock,
+  artifacts, artifactsLoading, artifactsError, onReloadArtifacts, onCreateArtifact,
+}) {
   const retry = (key) => () => retryDashboardBlock(key);
+  const openArtifact = (id, view = 'artifact-content') => setView(view, {artifactId: id});
   return (
     <section className="page dashboard-page">
       <div className="dashboard-welcome">
@@ -130,7 +137,7 @@ export function DashboardView({setView, userName, dashboardData, dashboardStates
       <div className="page-heading">
         <div>
           <h1>Добрый день,<br />{userName || 'методист'}!</h1>
-          <p>Смотрите, что происходит в вашем музее сегодня.</p>
+          <p>Продолжайте работу с экспонатами и следите за посещаемостью музея.</p>
         </div>
       </div>
 
@@ -145,35 +152,13 @@ export function DashboardView({setView, userName, dashboardData, dashboardStates
       </div> : <div className="stats-grid"><Card className="panel" view="filled"><BlockState state={dashboardStates.summary} onRetry={retry('summary')} empty={!dashboardData.summary.length} /></Card></div>}
 
       </div>
+      <DashboardWorklist artifacts={artifacts} artifactsLoading={artifactsLoading} artifactsError={artifactsError}
+        onRetry={onReloadArtifacts} onCreate={onCreateArtifact} onOpen={openArtifact} onList={() => setView('artifacts')} />
       <div className="dashboard-grid">
-        <Card className="panel panel-large" view="filled">
-          <div className="panel-header">
-            <h3><ChartColumn aria-hidden="true" />Посещаемость</h3>
-            <span aria-label="Период посещаемости">Месяц</span>
-          </div>
-          <p className="chart-note"><CircleInfo aria-hidden="true" />Неделя и год недоступны для этого источника данных.</p>
-          {dashboardStates.attendance.status === 'success' && dashboardData.attendance.labels.length > 0
-            ? <><div className="chart"><AttendanceChart labels={dashboardData.attendance.labels} values={dashboardData.attendance.values} /></div>{dashboardData.attendance.note ? <div className="chart-note">{dashboardData.attendance.note}</div> : null}</>
-            : <BlockState state={dashboardStates.attendance} emptyIcon={ChartColumn} onRetry={retry('attendance')} empty={dashboardStates.attendance.status === 'success'} />}
-        </Card>
-
-        <Card className="panel" view="filled">
-          <div className="panel-header">
-            <h3><Clock aria-hidden="true" />Недавняя активность</h3>
-            
-          </div>
-          <BlockState state={dashboardStates.recentActivity} emptyIcon={Clock} onRetry={retry('recentActivity')} empty={!dashboardData.recentActivity.length}>
-          <ul className="activity-feed">
-            {dashboardData.recentActivity.map((item) => (
-              <li className="activity-feed-item" key={item.title}>
-                <div className="activity-feed-copy">
-                  <strong>{item.title}</strong>
-                  <span>{item.meta}</span>
-                </div>
-              </li>
-            ))}
-          </ul></BlockState>
-        </Card>
+        <DashboardAttendance key={museumScope} AttendanceChart={AttendanceChart} />
+        <DashboardActivity activities={dashboardData.recentActivity} state={dashboardStates.recentActivity}
+          onRetry={retry('recentActivity')} artifacts={artifacts} artifactsLoading={artifactsLoading} artifactsError={artifactsError}
+          onOpen={openArtifact} />
 
         <Card className="panel" view="filled">
           <div className="panel-header">

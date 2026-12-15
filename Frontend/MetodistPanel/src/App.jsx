@@ -17,6 +17,7 @@ import {SubscriptionPage} from './features/billing/SubscriptionPage';
 import {mergeRouteTableRows} from './app/route-draft-utils';
 import {useRouteDraft} from './app/use-route-draft';
 import {useSession} from './app/use-session';
+import {museumDataScope} from './app/session-storage';
 import {useViewRouting} from './app/use-view-routing';
 import {useStatsData} from './features/stats/use-stats-data';
 import {useMethodistMetrics} from './app/use-methodist-metrics';
@@ -69,6 +70,7 @@ function App() {
     setView(nextView, options);
   };
 
+  const museumScope = museumDataScope(session);
   const {
     loadConnectedData,
     museumProfile,
@@ -89,6 +91,7 @@ function App() {
     notificationItems,
     notificationUnreadCount,
   } = useDashboardData({
+    museumScope,
     selectedFeedbackId,
     setSelectedFeedbackId,
   });
@@ -234,6 +237,7 @@ function App() {
           <SubscriptionPage key={currentUser?.museum_id} user={currentUser} isMock={session?.isMock} /> : <ViewContent
           view={view}
           currentUser={currentUser}
+          museumScope={museumScope}
           dashboardData={dashboardData}
           dashboardStates={dashboardStates}
           retryDashboardBlock={retryDashboardBlock}

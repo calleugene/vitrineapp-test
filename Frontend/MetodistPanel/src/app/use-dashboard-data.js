@@ -4,8 +4,10 @@ import {useRouteListData} from '../features/routes/use-route-list-data';
 import {useMuseumProfile} from '../features/museum/use-museum-profile';
 import {useFeedbackData} from '../features/feedback/use-feedback-data';
 import {useNotificationData} from './use-notification-data';
+import {museumDataScope, readStoredSession} from './session-storage';
 
 export function useDashboardData({
+  museumScope,
   selectedFeedbackId,
   setSelectedFeedbackId,
 }) {
@@ -19,15 +21,15 @@ export function useDashboardData({
     museumProfileLoadState,
     loadMuseumProfile,
   } = useMuseumProfile();
-  const {dashboardData, dashboardStates, applyDashboardResults, retryDashboardBlock} = useDashboardOverview();
+  const {dashboardData, dashboardStates, applyDashboardResults, retryDashboardBlock} = useDashboardOverview(museumScope);
   const {routeRows, routeSummary, routeActivities, applyRouteResults} = useRouteListData();
   const {feedbackMessages, applyFeedbackResult} = useFeedbackData({selectedFeedbackId, setSelectedFeedbackId});
   const {notificationItems, notificationUnreadCount, applyNotificationResult} = useNotificationData();
   const loadConnectedData = async () => {
+    const requestedScope = museumDataScope(readStoredSession());
     const museumProfileLoad = loadMuseumProfile();
     const [
       dashboardSummaryResult,
-      dashboardAttendanceResult,
       dashboardPopularRoutesResult,
       dashboardActivityResult,
       dashboardFeedbackResult,
@@ -38,7 +40,6 @@ export function useDashboardData({
       notificationResult,
     ] = await Promise.allSettled([
       dashboardApi.summary(),
-      dashboardApi.attendance('month'),
       dashboardApi.popularRoutes(),
       dashboardApi.recentActivity(),
       dashboardApi.feedback(),
@@ -49,9 +50,9 @@ export function useDashboardData({
       notificationApi.list(),
     ]);
 
-    applyDashboardResults({
+    if (requestedScope !== museumDataScope(readStoredSession())) return;
+    applyDashboardResults(requestedScope, {
       summaryResult: dashboardSummaryResult,
-      attendanceResult: dashboardAttendanceResult,
       popularRoutesResult: dashboardPopularRoutesResult,
       activityResult: dashboardActivityResult,
       feedbackResult: dashboardFeedbackResult,

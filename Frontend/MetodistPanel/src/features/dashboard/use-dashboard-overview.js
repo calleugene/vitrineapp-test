@@ -1,11 +1,11 @@
 import {useMemo, useState} from 'react';
 import {dashboardApi} from '../../api';
+import {museumDataScope, readStoredSession} from '../../app/session-storage';
 import {createDashboardRetryHandler, createInitialDashboardData, createInitialDashboardStates, resolveDashboardResults} from './dashboard-state';
-import {mapDashboardActivities, mapDashboardAttendance, mapDashboardFeedbackItems, mapDashboardPopularRoutes, mapDashboardSummary} from './mappers';
+import {mapDashboardActivities, mapDashboardFeedbackItems, mapDashboardPopularRoutes, mapDashboardSummary} from './mappers';
 
 const blockMaps = {
   summary: mapDashboardSummary,
-  attendance: mapDashboardAttendance,
   popularRoutes: (response) => mapDashboardPopularRoutes(response?.routes),
   recentActivity: (response) => mapDashboardActivities(response?.activities),
   feedbackItems: (response) => mapDashboardFeedbackItems(response?.items),
@@ -13,24 +13,42 @@ const blockMaps = {
 
 const blockRequests = {
   summary: () => dashboardApi.summary(),
-  attendance: () => dashboardApi.attendance('month'),
   popularRoutes: () => dashboardApi.popularRoutes(),
   recentActivity: () => dashboardApi.recentActivity(),
   feedbackItems: () => dashboardApi.feedback(),
 };
 
-export function useDashboardOverview() {
-  const [dashboardData, setDashboardData] = useState(createInitialDashboardData);
-  const [dashboardStates, setDashboardStates] = useState(createInitialDashboardStates);
-  const loadBlock = useMemo(() => createDashboardRetryHandler({setData: setDashboardData, setStates: setDashboardStates}), []);
+const emptyData = createInitialDashboardData();
+const loadingStates = createInitialDashboardStates();
 
-  const applyDashboardResults = ({summaryResult, attendanceResult, popularRoutesResult, activityResult, feedbackResult}) => {
-    const results = {summary: summaryResult, attendance: attendanceResult, popularRoutes: popularRoutesResult, recentActivity: activityResult, feedbackItems: feedbackResult};
+export function useDashboardOverview(museumScope) {
+  const [snapshot, setSnapshot] = useState(null);
+  const loadBlock = useMemo(() => {
+    const updateBlock = (field) => (update) => {
+      if (museumDataScope(readStoredSession()) !== museumScope) return;
+      setSnapshot((current) => current?.scope === museumScope
+        ? {...current, [field]: update(current[field])}
+        : current);
+    };
+    return createDashboardRetryHandler({setData: updateBlock('data'), setStates: updateBlock('states')});
+  }, [museumScope]);
+
+  const applyDashboardResults = (scope, {summaryResult, popularRoutesResult, activityResult, feedbackResult}) => {
+    const results = {summary: summaryResult, popularRoutes: popularRoutesResult, recentActivity: activityResult, feedbackItems: feedbackResult};
     const resolved = resolveDashboardResults(results, blockMaps);
-    setDashboardStates((current) => ({...current, ...resolved.states}));
-    setDashboardData((current) => ({...current, ...resolved.data}));
+    setSnapshot((current) => ({
+      scope,
+      data: {...(current?.scope === scope ? current.data : emptyData), ...resolved.data},
+      states: resolved.states,
+    }));
   };
 
   const retryDashboardBlock = (key) => loadBlock(key, blockRequests[key], blockMaps[key]);
-  return {dashboardData, dashboardStates, applyDashboardResults, retryDashboardBlock};
+  const current = snapshot?.scope === museumScope ? snapshot : null;
+  return {
+    dashboardData: current?.data ?? emptyData,
+    dashboardStates: current?.states ?? loadingStates,
+    applyDashboardResults,
+    retryDashboardBlock,
+  };
 }

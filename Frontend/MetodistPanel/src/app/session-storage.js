@@ -1,6 +1,11 @@
 import {SESSION_STORAGE_KEY} from './config';
 import {MOCK_AUTH_CREDENTIALS, MOCK_AUTH_USER} from './mock-auth';
 
+export function museumDataScope(session) {
+  const user = session?.user;
+  return user?.id ? JSON.stringify([user.id, user.museum_id ?? user.museumId ?? null]) : '';
+}
+
 export function readStoredSession() {
   if (typeof window === 'undefined') {
     return null;

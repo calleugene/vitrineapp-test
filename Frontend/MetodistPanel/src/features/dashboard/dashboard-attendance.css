@@ -1,0 +1,14 @@
+/* Attendance widget */
+.dashboard-attendance-header { align-items: flex-start; }
+.dashboard-attendance-heading { display: grid; gap: 4px; min-width: 0; }
+.dashboard-attendance-range { color: #667085; font-size: var(--vl-text-caption); line-height: 1.4; }
+.dashboard-attendance-periods { flex: 0 0 auto; }
+.dashboard-attendance-chart { min-height: 260px; }
+.dashboard-attendance-skeleton { min-height: 260px; }
+.dashboard-attendance-note { margin-top: 0; margin-bottom: 14px; }
+.dashboard-attendance-panel .widget-state { min-height: 220px; }
+@media (max-width: 900px) {
+  .dashboard-attendance-header { flex-direction: column; align-items: stretch; }
+  .dashboard-attendance-periods { width: 100%; }
+  .dashboard-attendance-periods .g-segmented-radio-group { width: 100%; }
+}

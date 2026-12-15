@@ -1,9 +1,8 @@
-export const DASHBOARD_BLOCKS = ['summary', 'attendance', 'popularRoutes', 'recentActivity', 'feedbackItems'];
+export const DASHBOARD_BLOCKS = ['summary', 'popularRoutes', 'recentActivity', 'feedbackItems'];
 
 export function createInitialDashboardData() {
   return {
     summary: [],
-    attendance: {labels: [], values: [], note: ''},
     popularRoutes: [],
     recentActivity: [],
     feedbackItems: [],
